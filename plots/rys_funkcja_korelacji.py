@@ -77,8 +77,8 @@ WYBRANE_KORELACJE = [
     # "Q_304",
     # "Q_300",
     # "Q_3",
-    #"Q_slow_304_300_50_289",
-    "Q_slow_304_300_50_289_1_302_296_1130_52_3"
+    "Q_slow_304_300_50_289",
+    #"Q_slow_304_300_50_289_1_302_296_1130_52_3"
 ]
 
 # Plik z opisem elementow bazy operatorow (indeks, sektor RR/RI/IR/II, slowo ferm|bos).

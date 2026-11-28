@@ -641,6 +641,12 @@ function main()
     # ]
 
     # Q_slow_304_300_50_289 = (
+    Q_slow_304_300 = (
+        c_304  * operatory_z_bazy[304] +
+        c_300  * operatory_z_bazy[300]
+    )
+
+    # Q_slow_304_300_50_289 = (
     Q_slow_304_300_50_289 = (
         c_304  * operatory_z_bazy[304] +
         c_300  * operatory_z_bazy[300] +
@@ -664,6 +670,7 @@ function main()
 
     # LISTA WOLNYCH MODÓW
     wolne_mody = Matrix[
+        Q_slow_304_300, 
         Q_slow_304_300_50_289,
         Q_slow_304_300_50_289_1_302_296_1130_52_3
     ]
@@ -736,14 +743,14 @@ function main()
     # Pierwsze kolumny: parametry skanowania. Pozostale: Tr([H,Q]†[H,Q])/D.
     kolumny = vcat(kolumny_parametrow,
         ["Q_$numer" for numer in numery_operatorow],
-        ["Q_slow_304_300_50_289", "Q_slow_304_300_50_289_1_302_296_1130_52_3"]
+        ["Q_slow_304_300", "Q_slow_304_300_50_289", "Q_slow_304_300_50_289_1_302_296_1130_52_3"]
     )
     wyniki = Matrix{Float64}(undef, liczba_punktow, length(kolumny))
 
     # Pierwsze kolumny: parametry, potem czas t. Pozosta wynikile: C_Q(t)
     kolumny_korelacji = vcat(kolumny_parametrow, ["t"],
         ["Q_$numer" for numer in numery_operatorow],
-        ["Q_slow_304_300_50_289", "Q_slow_304_300_50_289_1_302_296_1130_52_3"]
+        ["Q_slow_304_300", "Q_slow_304_300_50_289", "Q_slow_304_300_50_289_1_302_296_1130_52_3"]
     )
 
     # PARAMETRY KORELACJI CZASOWYCH
