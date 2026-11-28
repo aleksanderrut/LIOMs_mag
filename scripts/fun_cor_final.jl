@@ -759,13 +759,13 @@ function main()
     wyniki_korelacji_trace = Matrix{Float64}(undef, liczba_punktow * t_POINTS, length(kolumny_korelacji))
     # wyniki_korelacji_lokalny = Matrix{Float64}(undef, liczba_punktow * t_POINTS, length(kolumny_korelacji))
 
-    #Threads.@threads for k_omega in eachindex(omega0_values)
-        #omega0 = omega0_values[k_omega]
-    for (k_omega, omega0) in enumerate(omega0_values)
+    Threads.@threads for k_omega in eachindex(omega0_values)
+        omega0 = omega0_values[k_omega]
+    #for (k_omega, omega0) in enumerate(omega0_values)
         println("Obliczenia dla omega_0 = ", omega0)
-        #Threads.@threads for k_g in eachindex(g_values)
-            #g = g_values[k_g]
-        for (k_g, g) in enumerate(g_values)
+        Threads.@threads for k_g in eachindex(g_values)
+            g = g_values[k_g]
+        #for (k_g, g) in enumerate(g_values)
             println("Obliczenia dla g = ", g)
 
             wiersz_parametrow = (k_omega - 1) * length(g_values) + k_g
@@ -824,9 +824,9 @@ function main()
             # C_0_lokalny = [funkcja_korelacji_ED(dane, fazy_0) for dane in dane_korelacji_lokalny]
 
             # PETLA PO CZASIE
-            #Threads.@threads for j in eachindex(t_values)
-                #t = t_values[j]
-            for (j, t) in enumerate(t_values)
+            Threads.@threads for j in eachindex(t_values)
+                t = t_values[j]
+            #for (j, t) in enumerate(t_values)
                 fazy = exp.(-im .* wynik_H.values .* t)
 
                 wiersz = (wiersz_parametrow - 1) * t_POINTS + j
