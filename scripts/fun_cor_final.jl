@@ -505,7 +505,7 @@ function main()
     # =========================================================================================
     # WYBOR SKANOWANIA
     SKAN_OMEGA0 = false
-    SKAN_G = false
+    SKAN_G = true
 
     # ARGUMENT omega_0
     if SKAN_OMEGA0
