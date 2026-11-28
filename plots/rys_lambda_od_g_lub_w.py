@@ -17,6 +17,7 @@ filename_template = Path(
     #r"C:\Users\aleks\Desktop\praca magisterska\dane_serwer\set_13_21.11..2026\interactions\grid_M3_Jp0.0_d0.001_d20.3_Tboth_Pboth_Fyes_Bboth_FIdyes_eig3.txt"
     #r"C:\Users\aleks\Desktop\praca magisterska\dane_serwer\set_13_21.11..2026\interactions\grid_M3_Jp0.0_d0.3_d20.0_Tboth_Pboth_Fyes_Bboth_FIdyes_eig3.txt"
     #r"C:\Users\aleks\Desktop\praca magisterska\dane_serwer\set_13_21.11..2026\interactions\grid_M3_Jp0.2_d0.001_d20.0_Tboth_Pboth_Fyes_Bboth_FIdyes_eig3.txt"
+    r"C:\Users\aleks\Desktop\praca magisterska\LIOMs_mag\scripts\liom_mag_dane\siatka_omega_g\grid_M3_Jp0.0_d2.0_d20.0_Tboth_Pboth_Fyes_Bboth_FIdyes_eig3.data"
 )
 
 eig_min, eig_max = 1, 20
@@ -32,11 +33,12 @@ omega_fixed = 0.65 #0.4827586206896552
 g_fixed = 0.75 
 value_tolerance = 1e-10
 
-save_plot = False
+save_plot = True
 show_plot = True
 
 output_directory = Path(
-    r"C:\Users\aleks\Desktop\praca magisterska\spotkanie_19.10.2026"
+    #r"C:\Users\aleks\Desktop\praca magisterska\spotkanie_19.10.2026"
+    r"C:\Users\aleks\Desktop\praca magisterska\spotkanie_30.11.2026\M=3_diffrent_parameters"
 )
 output_directory.mkdir(parents=True, exist_ok=True)
 
@@ -55,10 +57,10 @@ if plot_mode not in ["fixed_omega", "fixed_g"]:
 if x_transform not in ["x", "1/x", "x^2", "gamma"]:
     raise ValueError('x_transform musi być równy "x", "1/x", "x^2" albo "gamma".')
 
-filename_pattern = re.compile(r"_eig\d+\.txt$")
+filename_pattern = re.compile(r"_eig\d+\.data$")
 
 if filename_pattern.search(filename_template.name) is None:
-    raise ValueError("Nazwa pliku wzorcowego musi kończyć się np. _eig5.txt")
+    raise ValueError("Nazwa pliku wzorcowego musi kończyć się np. _eig5.data")
 
 # =============================================================================
 # PARAMETRY Z NAZWY PLIKU
@@ -144,7 +146,7 @@ fixed_value_title = None
 for eig_index in range(eig_min, eig_max + 1):
 
     current_filename = filename_template.with_name(
-        filename_pattern.sub(f"_eig{eig_index}.txt", filename_template.name)
+        filename_pattern.sub(f"_eig{eig_index}.data", filename_template.name)
     )
 
     if not current_filename.exists():

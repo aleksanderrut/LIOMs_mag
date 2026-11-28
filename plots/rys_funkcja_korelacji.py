@@ -45,7 +45,7 @@ PLIK_TRACE = None
 PLIK_FERMION_LOKALNY = None
 
 # WYBOR WARTOSCI SPRZEZENIA (dla skanowania g)
-G_WYBRANE = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 4.0, 5.0]
+G_WYBRANE = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 3.0, 4.0, 5.0]
 
 # WYBOR WARTOSCI omega_0 (dla nowego skanowania omega_0)
 # None: automatycznie rysuj wszystkie wartosci omega0 z pliku.
@@ -402,6 +402,11 @@ def etykieta_korelacji(nazwa):
         )
         return rf"$C_{{\mathrm{{slow}},\,{indeksy}}}(t)$"
 
+    # Q_slow musi byc sprawdzane przed Q_, bo jego nazwa zaczyna sie od Q_.
+    if nazwa.startswith("Q_slow_"):
+        indeksy = ",".join(nazwa.removeprefix("Q_slow_").split("_"))
+        return rf"$C_{{Q_{{\mathrm{{slow}},\,{indeksy}}}}}(t)$"
+
     if nazwa.startswith("Q_"):
         indeks = nazwa.removeprefix("Q_")
         return rf"$C_{{Q_{{{indeks}}}}}(t)$"
@@ -410,10 +415,15 @@ def etykieta_korelacji(nazwa):
 
 
 def etykieta_operatora(nazwa):
-    """Podpis operatora Q przeznaczony do tytułu wykresu."""
+    """Podpis operatora Q przeznaczony do tytulu wykresu."""
 
     if nazwa.startswith("C_slow_"):
         indeksy = ",".join(nazwa.removeprefix("C_slow_").split("_"))
+        return rf"\hat Q_{{\mathrm{{slow}},\,{indeksy}}}"
+
+    # Q_slow musi byc sprawdzane przed Q_, bo jego nazwa zaczyna sie od Q_.
+    if nazwa.startswith("Q_slow_"):
+        indeksy = ",".join(nazwa.removeprefix("Q_slow_").split("_"))
         return rf"\hat Q_{{\mathrm{{slow}},\,{indeksy}}}"
 
     if nazwa.startswith("Q_"):
@@ -442,11 +452,14 @@ def etykieta_do_legendy(nazwa_operatora, wartosc, liczba_operatorow, liczba_wart
 # =============================================================================
 
 def indeksy_operatorow_w_korelacjach(wybrane_korelacje):
-    """Zwraca Q_i z Q_i lub C_slow_i_j_..., w kolejnosci pierwszego wystapienia."""
+    """Zwraca indeksy z Q_i, Q_slow_i_j_... oraz C_slow_i_j_..., bez duplikatow."""
 
     indeksy = []
     for nazwa in wybrane_korelacje:
-        if nazwa.startswith("Q_"):
+        # Q_slow musi byc sprawdzane przed Q_, bo zaczyna sie od tego prefiksu.
+        if nazwa.startswith("Q_slow_"):
+            czesci = nazwa.removeprefix("Q_slow_").split("_")
+        elif nazwa.startswith("Q_"):
             czesci = [nazwa.removeprefix("Q_")]
         elif nazwa.startswith("C_slow_"):
             czesci = nazwa.removeprefix("C_slow_").split("_")
