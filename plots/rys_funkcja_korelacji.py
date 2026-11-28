@@ -24,7 +24,8 @@ FOLDER_DANE = Path(
     #r"C:\Users\aleks\Desktop\praca magisterska\dane_serwer\set_12_17.11.2026\half filling"
     #r"C:\Users\aleks\Desktop\praca magisterska\dane_serwer\set_12_17.11.2026\one electron"
     #r"C:\Users\aleks\Desktop\praca magisterska\dane_serwer\set_12_17.11.2026\all mag"
-    r"C:\Users\aleks\Desktop\praca magisterska\dane_serwer\set_13_21.11..2026\cor"
+    #r"C:\Users\aleks\Desktop\praca magisterska\dane_serwer\set_13_21.11..2026\cor"
+    r"C:\Users\aleks\Desktop\praca magisterska\spotkanie_30.11.2026\Delta=0,Delta_prim=0;J_prim=0"
 )
 
 # TRYB WYKRESU: "omega0", "g" albo "omega0_g".
@@ -44,7 +45,7 @@ PLIK_TRACE = None
 PLIK_FERMION_LOKALNY = None
 
 # WYBOR WARTOSCI SPRZEZENIA (dla skanowania g)
-G_WYBRANE = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 4.0, 6.0, 8.0, 10.0]
+G_WYBRANE = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 4.0, 5.0]
 
 # WYBOR WARTOSCI omega_0 (dla nowego skanowania omega_0)
 # None: automatycznie rysuj wszystkie wartosci omega0 z pliku.
@@ -54,7 +55,7 @@ OMEGA0_WYBRANE = None
 
 # Stale g na potrzeby kontroli pliku i ewentualnego skanu omega0_g.
 G_STALE = 0.65
-omega0_STALE = 0.5
+omega0_STALE = 0.65
 
 # Plik w dawnej nazwie ma ng11 dla zakresu 0..10, co zwykle oznacza krok 1.
 # Wartosci 0.2, 0.4, ... moga wiec nie wystepowac w starym pliku.
@@ -68,7 +69,7 @@ WYBRANE_KORELACJE = [
     #"C_slow_289_50_1_304_300_3",
     #"C_slow_289_50_1_304_300",
     #"C_slow_289_50_1_304",
-    "C_slow_289_50_1",
+    #"C_slow_289_50_1",
     #"C_slow_289_50",
     # "Q_289",
     # "Q_50",
@@ -76,6 +77,8 @@ WYBRANE_KORELACJE = [
     # "Q_304",
     # "Q_300",
     # "Q_3",
+    #"Q_slow_304_300_50_289",
+    "Q_slow_304_300_50_289_1_302_296_1130_52_3"
 ]
 
 # Plik z opisem elementow bazy operatorow (indeks, sektor RR/RI/IR/II, slowo ferm|bos).
