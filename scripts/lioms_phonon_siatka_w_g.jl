@@ -308,10 +308,16 @@ end
 
 """
 Save one selected eigenvector for one omega/g point.
-Output format: omega_0    g    basis_index:squared_coefficient;basis_index:squared_coefficient;...
+Output format: omega_0    g    basis_index:coefficient;basis_index:coefficient;...
 """
-function save_grid_liom_row(io, omega_0::Real, g::Real, eigenvector::AbstractVector; coeff_sq_tol::Float64 = 1e-6, norms = nothing)
+function save_grid_liom_row(io, omega_0::Real, g::Real, eigenvector::AbstractVector; coeff_sq_tol::Float64 = 1e-4, norms, save_squared::Bool = false, save_normalized_squared::Bool = false)
+    # Kwadraty oryginalnych współczynników
     squared_coeffs = abs2.(eigenvector)
+    # Współczynniki podzielone przez normy
+    coeffs = eigenvector ./ norms
+    # Kwadraty współczynników podzielonych przez normy
+    normalized_squared_coeffs = abs2.(coeffs)
+
     sorted_indices = sortperm(squared_coeffs, rev = true)
     @printf(io, "%.16e\t%.16e\t", omega_0, g)
     first_saved = true
@@ -322,14 +328,19 @@ function save_grid_liom_row(io, omega_0::Real, g::Real, eigenvector::AbstractVec
             if !first_saved
                 print(io, ";")
             end
-            if norms === nothing
-                # Dotychczasowy zapis kwadratów
+            # if norms === nothing
+            if save_squared
+                # Zapis kwadratów oryginalnych współczynników
                 @printf(io, "%d:%.16e", i, squared_coeff)
                 #@printf(io, "%d:%+.16e", i, eigenvector[i])
+            elseif save_normalized_squared
+                # Zapis kwadratów współczynników podzielonych przez normy
+                @printf(io, "%d:%.16e", i, normalized_squared_coeffs[i])
             else
                 # Współczynniki podzielone przez normy
-                @printf(io, "%d:%+.16e", i, eigenvector[i] / norms[i])
+                @printf(io, "%d:%+.16e", i, coeffs[i])
             end
+
             first_saved = false
         end
     end
@@ -438,17 +449,20 @@ function run_grid_scan(J::Float64, J_prime::Float64, L::Int, Delta::Float64, Del
   filename_grids = String[]
   filename_lioms_grids = String[]
   filename_lioms_grids_norma = String[]
-  filename_diagonal = joinpath(grid_path, "diagonal_" * base_file_tag * ".txt")
+  filename_lioms_grids_norma_sq = String[]
+  filename_diagonal = joinpath(grid_path, "diagonal_" * base_file_tag * ".data")
   for eig_index in eig_first:eig_last
     file_tag = base_file_tag * "_eig$(eig_index)"
-    push!(filename_grids, joinpath(grid_path, "grid_" * file_tag * ".txt"))
-    push!(filename_lioms_grids, joinpath(lioms_grid_path, "lioms_grid_" * file_tag * ".txt"))
-    push!(filename_lioms_grids_norma, joinpath(lioms_grid_path, "lioms_grid_norma_" * file_tag * ".txt"))
+    push!(filename_grids, joinpath(grid_path, "grid_" * file_tag * ".data"))
+    push!(filename_lioms_grids, joinpath(lioms_grid_path, "lioms_grid_" * file_tag * ".data"))
+    push!(filename_lioms_grids_norma, joinpath(lioms_grid_path, "lioms_grid_norma_" * file_tag * ".data"))
+    push!(filename_lioms_grids_norma_sq, joinpath(lioms_grid_path, "lioms_grid_norma_sq_" * file_tag * ".data"))
   end
 
   io_evals = [open(filename, "w") for filename in filename_grids]   # Otwieramy pliki dla wszystkich eig
   io_lioms = [open(filename, "w") for filename in filename_lioms_grids]
   io_lioms_norma = [open(filename, "w") for filename in filename_lioms_grids_norma]
+  io_lioms_norma_sq = [open(filename, "w") for filename in filename_lioms_grids_norma_sq]
   io_diagonal = open(filename_diagonal, "w")
 
   total_points = grid_omega * grid_g
@@ -466,9 +480,10 @@ function run_grid_scan(J::Float64, J_prime::Float64, L::Int, Delta::Float64, Del
         lambda = evals[eig_index]
         @printf(io_evals[file_index], "%.16e\t%.16e\t%.16e\n", omega_0, g, lambda)
 
-        selected_eigenvector = view(evecs,:,eig_index) # wybiera jeden wektor włąasny ten odbowaidajacy eig_index
-        save_grid_liom_row(io_lioms[file_index], omega_0, g, selected_eigenvector; coeff_sq_tol = 1e-4)
-        save_grid_liom_row(io_lioms_norma[file_index], omega_0, g, selected_eigenvector; coeff_sq_tol = 0.0, norms = norms)
+        selected_eigenvector = view(evecs,:,eig_index) # wybiera jeden wektor włąasny ten odbowaidajacy eig_index     
+        save_grid_liom_row(io_lioms[file_index], omega_0, g, selected_eigenvector; coeff_sq_tol = 1e-4, norms = norms, save_squared = true)
+        save_grid_liom_row(io_lioms_norma[file_index], omega_0, g, selected_eigenvector; coeff_sq_tol = 1e-4, norms = norms)
+        save_grid_liom_row(io_lioms_norma_sq[file_index], omega_0, g, selected_eigenvector; coeff_sq_tol = 1e-4, norms = norms, save_normalized_squared = true)
       end
       # Zapis przekątnej macierzy dla danego omega_0 i g
       @printf(io_diagonal, "%.16e\t%.16e", omega_0, g)
@@ -494,6 +509,9 @@ function run_grid_scan(J::Float64, J_prime::Float64, L::Int, Delta::Float64, Del
   for io in io_lioms_norma
     close(io)
   end
+  for io in io_lioms_norma_sq
+    close(io)
+  end
   close(io_diagonal)
   println("Eigenvalue grids saved to:")
   for filename in filename_grids
@@ -501,6 +519,10 @@ function run_grid_scan(J::Float64, J_prime::Float64, L::Int, Delta::Float64, Del
   end
   println("LIOM coefficient grids saved to:")
   for filename in filename_lioms_grids
+    println(filename)
+  end
+  println("Normalized squared LIOM coefficient grids saved to:")
+  for filename in filename_lioms_grids_norma_sq
     println(filename)
   end
   println("Diagonal saved to:")
@@ -671,11 +693,11 @@ function main()
   mkpath(basis_path)
   mkpath(logs_path)
   file_tag = "ladder_mag_M_$(max_supp)_J_$(J)_Jp_$(J_prime)_d_$(Delta)_d2_$(Delta_prime)_w_$(omega_0)_g_$(g)_T_$(time_reversal)_P_$(parity)_Sz_cons_fermion_$(conserve_Sz_fermion)_Sz_cons_boson_$(conserve_Sz_boson)_FId_$(include_fermion_identity)"
-  filename_evals = "$(evals_path)/eigenvalues_$(file_tag).txt"
-  # filename_evecs = "$(evecs_path)/eigenvectors_$(file_tag).txt"
-  filename_evecs_norma = "$(evecs_path)/eigenvectors_norma_$(file_tag).txt"
-  filename_operators = "$(basis_path)/operators_$(file_tag).txt"
-  filename_log = "$(logs_path)/log_$(file_tag).txt"
+  filename_evals = "$(evals_path)/eigenvalues_$(file_tag).data"
+  # filename_evecs = "$(evecs_path)/eigenvectors_$(file_tag).data"
+  filename_evecs_norma = "$(evecs_path)/eigenvectors_norma_$(file_tag).data"
+  filename_operators = "$(basis_path)/operators_$(file_tag).data"
+  filename_log = "$(logs_path)/log_$(file_tag).data"
   writedlm(filename_evals, evals)
   # writedlm(filename_evecs, evecs)
   writedlm(filename_evecs_norma, evecs ./ reshape(norms, :, 1))

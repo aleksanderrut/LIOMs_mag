@@ -345,7 +345,10 @@ end
 function oblicz_komutator(H, Q)
     C = H * Q - Q * H
     D = size(H, 1)
-    wynik = sum(abs2, C) / D
+    # Norma Hilberta-Schmidta operatora Q
+    norma_sq_Q = sum(abs2, Q) / D
+    # Komutator podzielony przez kwadrat normy operatora Q
+    wynik = (sum(abs2, C) / D) / norma_sq_Q
     return C, wynik
 end
 
@@ -543,7 +546,9 @@ function main()
     lista_operatorow = wczytaj_baze_operatorow(plik_bazy_operatorow)
 
     # GENEROWANIE OPERATOROW Q Z BAZY - ich numery
-    numery_operatorow = [1, 3, 50, 289, 300, 304]
+    # numery_operatorow = [1, 3, 50, 289, 300, 304]
+    numery_operatorow = [304, 300, 50, 289, 1, 302, 296, 1130, 52, 3]
+    
 
     operatory_z_bazy = Dict{Int, Matrix{ComplexF64}}()
     for numer in numery_operatorow
@@ -565,76 +570,102 @@ function main()
     # c_3   = +4.2433580883231209e-02
 
     # Po poprawkach z noramalizacja 
-    c_289 = -1.2753285248208693e-01
-    c_50  = +1.7020376939251633e-01
-    c_1   = -8.3172060099024156e-02
-    c_304 = -2.6041907678390436e-01
-    c_300 = -2.5824878923110756e-01
-    c_3   = +1.4866449471539792e-02
+    c_304  = -2.6041907678390436e-01
+    c_300  = -2.5824878923110756e-01
+    c_50   = +1.7020376939251633e-01
+    c_289  = -1.2753285248208693e-01
+    c_1    = -8.3172060099024156e-02
+    c_302  = -5.2022132040086280e-02
+    c_296  = -5.2022132040068052e-02
+    c_1130 = +2.6482744242583005e-02
+    c_52   = +1.7398432511722434e-02
+    c_3    = +1.4866449471539792e-02
 
-    # MINIMALNA WARTOSC BEZWZGLEDNA WSPOLCZYNNIKA
-    DOKLADNOSC = 1e-3
+    # # MINIMALNA WARTOSC BEZWZGLEDNA WSPOLCZYNNIKA
+    # DOKLADNOSC = 1e-8
 
-    # PLIK ZE WSPOLCZYNNIKAMI
-    plik_wspolczynnikow = joinpath(
-        @__DIR__,
-        "liom_mag_dane",
-        "siatka_omega_g_liomsy",
-        "lioms_grid_norma_M3_Jp0.0_d0.001_d20.0_Tboth_Pboth_Fyes_Bboth_FIdyes_eig3.txt"
+    # # PLIK ZE WSPOLCZYNNIKAMI
+    # plik_wspolczynnikow = joinpath(@__DIR__, "liom_mag_dane","siatka_omega_g_liomsy", "lioms_grid_norma_M3_Jp0.0_d0.001_d20.0_Tboth_Pboth_Fyes_Bboth_FIdyes_eig3.txt")
+
+    # # GENEROWANIE PELNEGO WOLNEGO MODU
+    # Q_slow_full, wspolczynniki = generuj_wolny_mod_full(
+    #     plik_wspolczynnikow, omega0, g, DOKLADNOSC,
+    #     lista_operatorow, M, baza_int,
+    #     indeks_odwrotny, PBC
+    # )
+    # norma_sq_full = sum(abs2, Q_slow_full) / size(Q_slow_full, 1)
+
+    # Q_slow_289_50_1_304_300_3 = (
+    # c_289 * operatory_z_bazy[289] +
+    # c_50  * operatory_z_bazy[50]  +
+    # c_1   * operatory_z_bazy[1]   +
+    # c_304 * operatory_z_bazy[304] +
+    # c_300 * operatory_z_bazy[300] +
+    # c_3   * operatory_z_bazy[3]
+    # )
+
+    # Q_slow_289_50_1_304_300 = (
+    # c_289 * operatory_z_bazy[289] +
+    # c_50  * operatory_z_bazy[50]  +
+    # c_1   * operatory_z_bazy[1]   +
+    # c_304 * operatory_z_bazy[304] +
+    # c_300 * operatory_z_bazy[300]
+    # )
+
+    # Q_slow_289_50_1_304 = (
+    # c_289 * operatory_z_bazy[289] +
+    # c_50  * operatory_z_bazy[50]  +
+    # c_1   * operatory_z_bazy[1]   +
+    # c_304 * operatory_z_bazy[304] 
+    # )
+
+    # Q_slow_289_50_1 = (
+    # c_289 * operatory_z_bazy[289] +
+    # c_50  * operatory_z_bazy[50]  +
+    # c_1   * operatory_z_bazy[1]
+    # )
+
+    # Q_slow_289_50 = (
+    # c_289 * operatory_z_bazy[289] +
+    # c_50  * operatory_z_bazy[50]
+    # )
+
+    # # LISTA WOLNYCH MODOW
+    # wolne_mody = Matrix[
+    # Q_slow_289_50_1_304_300_3,
+    # Q_slow_289_50_1_304_300,
+    # Q_slow_289_50_1_304,
+    # Q_slow_289_50_1,
+    # Q_slow_289_50,    
+    # Q_slow_full
+    # ]
+
+    # Q_slow_304_300_50_289 = (
+    Q_slow_304_300_50_289 = (
+        c_304  * operatory_z_bazy[304] +
+        c_300  * operatory_z_bazy[300] +
+        c_50   * operatory_z_bazy[50] +
+        c_289  * operatory_z_bazy[289]
     )
 
-    # GENEROWANIE PELNEGO WOLNEGO MODU
-    Q_slow_full, wspolczynniki = generuj_wolny_mod_full(
-        plik_wspolczynnikow, omega0, g, DOKLADNOSC,
-        lista_operatorow, M, baza_int,
-        indeks_odwrotny, PBC
+    # Q_slow_304_300_50_289_1_302_296_1130_52_3 = (
+    Q_slow_304_300_50_289_1_302_296_1130_52_3 = (
+        c_304  * operatory_z_bazy[304] +
+        c_300  * operatory_z_bazy[300] +
+        c_50   * operatory_z_bazy[50] +
+        c_289  * operatory_z_bazy[289] +
+        c_1    * operatory_z_bazy[1] +
+        c_302  * operatory_z_bazy[302] +
+        c_296  * operatory_z_bazy[296] +
+        c_1130 * operatory_z_bazy[1130] +
+        c_52   * operatory_z_bazy[52] +
+        c_3    * operatory_z_bazy[3]
     )
 
-    norma_sq_full = sum(abs2, Q_slow_full) / size(Q_slow_full, 1)
-
-    Q_slow_289_50_1_304_300_3 = (
-    c_289 * operatory_z_bazy[289] +
-    c_50  * operatory_z_bazy[50]  +
-    c_1   * operatory_z_bazy[1]   +
-    c_304 * operatory_z_bazy[304] +
-    c_300 * operatory_z_bazy[300] +
-    c_3   * operatory_z_bazy[3]
-    )
-
-    Q_slow_289_50_1_304_300 = (
-    c_289 * operatory_z_bazy[289] +
-    c_50  * operatory_z_bazy[50]  +
-    c_1   * operatory_z_bazy[1]   +
-    c_304 * operatory_z_bazy[304] +
-    c_300 * operatory_z_bazy[300]
-    )
-
-    Q_slow_289_50_1_304 = (
-    c_289 * operatory_z_bazy[289] +
-    c_50  * operatory_z_bazy[50]  +
-    c_1   * operatory_z_bazy[1]   +
-    c_304 * operatory_z_bazy[304] 
-    )
-
-    Q_slow_289_50_1 = (
-    c_289 * operatory_z_bazy[289] +
-    c_50  * operatory_z_bazy[50]  +
-    c_1   * operatory_z_bazy[1]
-    )
-
-    Q_slow_289_50 = (
-    c_289 * operatory_z_bazy[289] +
-    c_50  * operatory_z_bazy[50]
-    )
-
-    # LISTA WOLNYCH MODOW
+    # LISTA WOLNYCH MODÓW
     wolne_mody = Matrix[
-    Q_slow_289_50_1_304_300_3,
-    Q_slow_289_50_1_304_300,
-    Q_slow_289_50_1_304,
-    Q_slow_289_50_1,
-    Q_slow_289_50,    
-    Q_slow_full
+        Q_slow_304_300_50_289,
+        Q_slow_304_300_50_289_1_302_296_1130_52_3
     ]
 
     baza_data = Matrix{Any}(undef, length(baza_int), 5)
@@ -705,22 +736,22 @@ function main()
     # Pierwsze kolumny: parametry skanowania. Pozostale: Tr([H,Q]†[H,Q])/D.
     kolumny = vcat(kolumny_parametrow,
         ["Q_$numer" for numer in numery_operatorow],
-        ["Q_slow_289_50_1_304_300_3", "Q_slow_289_50_1_304_300", "Q_slow_289_50_1_304", "Q_slow_289_50_1", "Q_slow_289_50", "C_slow_full"]
+        ["Q_slow_304_300_50_289", "Q_slow_304_300_50_289_1_302_296_1130_52_3"]
     )
     wyniki = Matrix{Float64}(undef, liczba_punktow, length(kolumny))
 
     # Pierwsze kolumny: parametry, potem czas t. Pozosta wynikile: C_Q(t)
     kolumny_korelacji = vcat(kolumny_parametrow, ["t"],
         ["Q_$numer" for numer in numery_operatorow],
-        ["C_slow_289_50_1_304_300_3", "C_slow_289_50_1_304_300", "C_slow_289_50_1_304", "C_slow_289_50_1", "C_slow_289_50", "C_slow_full"]
+        ["Q_slow_304_300_50_289", "Q_slow_304_300_50_289_1_302_296_1130_52_3"]
     )
 
     # PARAMETRY KORELACJI CZASOWYCH
     t_MIN = 0.0
-    #t_MAX = 100.0
-    t_MAX=0.0
-    #t_POINTS = 501
-    t_POINTS = 1
+    t_MAX = 100.0
+    #t_MAX = 0.0
+    t_POINTS = 401
+    #t_POINTS = 1
     t_values = range(t_MIN, t_MAX, length=t_POINTS)
 
     # Macierz na wyniki funkcji korelacji
@@ -761,11 +792,8 @@ function main()
             wyniki_wolnych_modow = Float64[]
             for Q in wolne_mody 
                 _, wynik = oblicz_komutator(H, Q)
-                if Q === Q_slow_full
-                    wynik /= norma_sq_full
-                end
                 push!(wyniki_wolnych_modow, wynik)
-                end
+            end
             wyniki[wiersz_parametrow, :] = vcat(parametry_wiersza,wyniki_komutatorow, wyniki_wolnych_modow)
 
             #korelacja czasowa ED
