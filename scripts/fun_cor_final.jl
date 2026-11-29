@@ -530,15 +530,15 @@ function main()
     # =========================================================================================
     # GENEROWANIE BAZY - Sektor magnetyzacji czy czy bez podziału na sektory 
     # cała magentyzacja
-    mag = :all
-    N_up = "all"
-    println("Generowanie pelnej bazy...")
-    baza_int, baza_bit, indeks_odwrotny = gen_baza_xxz(M; mag=mag)
+    # mag = :all
+    # N_up = "all"
+    # println("Generowanie pelnej bazy...")
+    # baza_int, baza_bit, indeks_odwrotny = gen_baza_xxz(M; mag=mag)
 
     # # sektor magnetyzacji
-    # mag = N_up - M / 2
-    # println("Generowanie bazy...")
-    # baza_int, baza_bit, indeks_odwrotny = gen_baza_xxz(M; mag=mag)
+    mag = N_up - M / 2
+    println("Generowanie bazy...")
+    baza_int, baza_bit, indeks_odwrotny = gen_baza_xxz(M; mag=mag)
 
     # WCZYTANIE ZAPISANEJ BAZY OPERATOROW
     plik_bazy_operatorow = joinpath(@__DIR__, "liom_mag_dane", "bazy",
