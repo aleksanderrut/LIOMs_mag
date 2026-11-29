@@ -25,8 +25,8 @@ FOLDER_DANE = Path(
     #r"C:\Users\aleks\Desktop\praca magisterska\dane_serwer\set_12_17.11.2026\one electron"
     #r"C:\Users\aleks\Desktop\praca magisterska\dane_serwer\set_12_17.11.2026\all mag"
     #r"C:\Users\aleks\Desktop\praca magisterska\dane_serwer\set_13_21.11..2026\cor"
-    #r"C:\Users\aleks\Desktop\praca magisterska\spotkanie_30.11.2026\Delta=0,Delta_prim=0;J_prim=0"
-    r"C:\Users\aleks\Desktop\praca magisterska\LIOMs_mag\scripts\fun_cor_data"
+    r"C:\Users\aleks\Desktop\praca magisterska\spotkanie_30.11.2026\Delta=0,Delta_prim=0;J_prim=0"
+    #r"C:\Users\aleks\Desktop\praca magisterska\LIOMs_mag\scripts\fun_cor_data"
 )
 
 # TRYB WYKRESU: "omega0", "g" albo "omega0_g".
@@ -78,6 +78,7 @@ WYBRANE_KORELACJE = [
     # "Q_304",
     # "Q_300",
     # "Q_3",
+    #"Q_slow_304_300"
     #"Q_slow_304_300_50_289",
     "Q_slow_304_300_50_289_1_302_296_1130_52_3"
 ]

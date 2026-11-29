@@ -505,14 +505,14 @@ function main()
     # =========================================================================================
     # WYBOR SKANOWANIA
     SKAN_OMEGA0 = false
-    SKAN_G = true
+    SKAN_G = false
 
     # ARGUMENT omega_0
     if SKAN_OMEGA0
         # omega0_values = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 2.0, 4.0, 6.0, 8.0, 10.0]
         omega0_values = range(0.0, 2.0, length=11)
     else
-        omega0_values = [0.65]
+        omega0_values = [0.75]
         #omega0_values = [0.5]
         #omega0_values = [omega0]
     end
@@ -523,22 +523,22 @@ function main()
         g_values = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 3.0, 4.0, 5.0]
         #g_values = [0.0, 0.25, 0.5, 0.75, 1.0]
     else
-        g_values = [g]
+        g_values = [0.5]
     end
     # =========================================================================================
 
     # =========================================================================================
     # GENEROWANIE BAZY - Sektor magnetyzacji czy czy bez podziału na sektory 
     # cała magentyzacja
-    # mag = :all
-    # N_up = "all"
-    # println("Generowanie pelnej bazy...")
-    # baza_int, baza_bit, indeks_odwrotny = gen_baza_xxz(M; mag=mag)
+    mag = :all
+    N_up = "all"
+    println("Generowanie pelnej bazy...")
+    baza_int, baza_bit, indeks_odwrotny = gen_baza_xxz(M; mag=mag)
 
     # # sektor magnetyzacji
-    mag = N_up - M / 2
-    println("Generowanie bazy...")
-    baza_int, baza_bit, indeks_odwrotny = gen_baza_xxz(M; mag=mag)
+    # mag = N_up - M / 2
+    # println("Generowanie bazy...")
+    # baza_int, baza_bit, indeks_odwrotny = gen_baza_xxz(M; mag=mag)
 
     # WCZYTANIE ZAPISANEJ BAZY OPERATOROW
     plik_bazy_operatorow = joinpath(@__DIR__, "liom_mag_dane", "bazy",
@@ -560,6 +560,11 @@ function main()
 
     #save_data(operatory_z_bazy[1], "Q_1", PBC; L_x=M, N_up=N_up)
     #save_data(operatory_z_bazy[3], "Q_3", PBC; L_x=M, N_up=N_up)
+
+    # ZAPIS MACIERZY WSZYSTKICH WYGENEROWANYCH OPERATOROW BAZOWYCH
+    for numer in numery_operatorow
+        save_data(real.(operatory_z_bazy[numer]), "Q_$(numer)", PBC; L_x=M, N_up=N_up)
+    end
 
     # WOLNY MOD dla M=3 ten schodzący do zera
     # c_289 = -5.1794706276320912e-01
@@ -683,6 +688,7 @@ function main()
         baza_data[i, 4] = baza_bit[i][1]
         baza_data[i, 5] = baza_bit[i][2]
     end
+    save_data(baza_data, "baza", PBC; L_x=M, N_up=N_up)
 
     #Losowe stany
     Psi_0 = losuj_q1_gauss(length(baza_int))
@@ -757,7 +763,7 @@ function main()
     t_MIN = 0.0
     t_MAX = 100.0
     #t_MAX = 0.0
-    t_POINTS = 401
+    t_POINTS = 201
     #t_POINTS = 1
     t_values = range(t_MIN, t_MAX, length=t_POINTS)
 
@@ -788,7 +794,7 @@ function main()
 
             # generowanie Hamiltonianu (operatory Q wygenerowano juz z bazy)
             H = gen_ham_xxz(M, J, Delta, PBC, baza_int, indeks_odwrotny, omega0, g)
-            # save_data(H, "Ham", PBC; L_x=M, N_up, J, Delta, omega0, g)
+            save_data(H, "Ham", PBC; L_x=M, N_up, J, Delta, omega0, g)
 
             # policzenie komutatorów i zapisanie wyników
             wyniki_komutatorow = Float64[]
