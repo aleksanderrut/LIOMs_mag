@@ -452,24 +452,30 @@ def etykieta_do_legendy(nazwa_operatora, wartosc, liczba_operatorow, liczba_wart
 # =============================================================================
 
 def indeksy_operatorow_w_korelacjach(wybrane_korelacje):
-    """Zwraca indeksy z Q_i, Q_slow_i_j_... oraz C_slow_i_j_..., bez duplikatow."""
-
     indeksy = []
+
     for nazwa in wybrane_korelacje:
-        # Q_slow musi byc sprawdzane przed Q_, bo zaczyna sie od tego prefiksu.
+
         if nazwa.startswith("Q_slow_"):
-            czesci = nazwa.removeprefix("Q_slow_").split("_")
-        elif nazwa.startswith("Q_"):
-            czesci = [nazwa.removeprefix("Q_")]
+            czesci = nazwa[len("Q_slow_"):].split("_")
+
         elif nazwa.startswith("C_slow_"):
-            czesci = nazwa.removeprefix("C_slow_").split("_")
+            czesci = nazwa[len("C_slow_"):].split("_")
+
+        elif nazwa.startswith("Q_"):
+            czesci = [nazwa[len("Q_"):]]
+
         else:
             continue
 
         for czesc in czesci:
             if not czesc.isdigit():
-                raise ValueError(f"Niepoprawny indeks operatora w nazwie {nazwa!r}.")
+                raise ValueError(
+                    f"Niepoprawny indeks operatora w nazwie {nazwa!r}."
+                )
+
             indeks = int(czesc)
+
             if indeks not in indeksy:
                 indeksy.append(indeks)
 
