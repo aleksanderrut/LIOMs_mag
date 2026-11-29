@@ -865,11 +865,6 @@ def rysuj_wykres(pliki, wybrane_korelacje, wartosci_wybrane=None):
         plt.show()
     plt.close(fig)
 
-
-# =============================================================================
-# MAIN
-# =============================================================================
-
 if __name__ == "__main__":
     pliki = znajdz_pliki_metod(FOLDER_DANE, TRYB_SKANU)
     wartosci = G_WYBRANE if TRYB_SKANU == "g" else OMEGA0_WYBRANE
