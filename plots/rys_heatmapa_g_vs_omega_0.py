@@ -9,15 +9,18 @@ import numpy as np
 
 # Dowolny plik z tej samej serii, numer eig w tej ścieżce zostanie automatycznie podmieniony.
 filename = Path(
-    r"C:\Users\aleks\Desktop\praca magisterska\seminarium\data\heatmap\siatka_omega_g\grid_M3_Jp0.0_d0.001_d20.0_Tboth_Pboth_Fyes_Bboth_FIdyes_eig3.txt"
+    #r"C:\Users\aleks\Desktop\praca magisterska\seminarium\data\heatmap\siatka_omega_g\grid_M3_Jp0.0_d0.001_d20.0_Tboth_Pboth_Fyes_Bboth_FIdyes_eig3.txt"
     #r"C:\Users\aleks\Desktop\praca magisterska\dane_serwer\set_13_21.11..2026\heatmaps\grid_M4_Jp0.0_d0.001_d20.0_Tboth_Pboth_Fyes_Bboth_FIdyes_eig3.txt"
+    #r"C:\Users\aleks\Desktop\praca magisterska\spotkanie_30.11.2026\heatmap\siatka_omega_g\grid_M3_Jp0.0_d0.001_d21.2_Tboth_Pboth_Fyes_Bboth_FIdyes_eig3.data"
+    #r"C:\Users\aleks\Desktop\praca magisterska\spotkanie_30.11.2026\heatmap\siatka_omega_g\grid_M3_Jp0.0_d1.2_d20.0_Tboth_Pboth_Fyes_Bboth_FIdyes_eig3.data"
+    r"C:\Users\aleks\Desktop\praca magisterska\spotkanie_30.11.2026\heatmap\siatka_omega_g\grid_M3_Jp0.8_d0.001_d20.0_Tboth_Pboth_Fyes_Bboth_FIdyes_eig3.data"
 )
 
 # "single" -> jeden wybrany eig
 # "sum"    -> suma wartości dla zakresu eig
-mode = "sum"
+mode = "single"
 
-selected_eig = 5
+selected_eig = 3
 eig_min = 3
 eig_max = 19
 
@@ -85,7 +88,7 @@ wzorzec = (
     r"F(?P<F>[^_]+)_"
     r"B(?P<B>[^_]+)_"
     r"FId(?P<FId>[^_]+)_"
-    r"eig(?P<eig>\d+)\.txt"
+    r"eig(?P<eig>\d+)\.data"
 )
 
 match = re.match(wzorzec, nazwa_pliku)
@@ -114,8 +117,8 @@ FId = parametry["FId"]
 
 def plik_dla_eig(eig):
     nowa_nazwa = re.sub(
-        r"_eig\d+\.txt$",
-        f"_eig{eig}.txt",
+        r"_eig\d+\.data$",
+        f"_eig{eig}.data",
         filename.name
     )
     return filename.parent / nowa_nazwa
@@ -227,7 +230,7 @@ title = (
     rf"$M={M}$, "
     rf"$J'={Jp}$, "
     rf"$\Delta={Delta}$, "
-    rf"$\Delta_2={Delta2}$"
+    rf"$\Delta'={Delta2}$"
     "\n"
     rf"$T={T}$, "
     rf"$P={P}$, "
