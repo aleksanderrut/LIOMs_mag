@@ -25,8 +25,13 @@ FOLDER_DANE = Path(
     #r"C:\Users\aleks\Desktop\praca magisterska\dane_serwer\set_12_17.11.2026\one electron"
     #r"C:\Users\aleks\Desktop\praca magisterska\dane_serwer\set_12_17.11.2026\all mag"
     #r"C:\Users\aleks\Desktop\praca magisterska\dane_serwer\set_13_21.11..2026\cor"
-    r"C:\Users\aleks\Desktop\praca magisterska\spotkanie_30.11.2026\Delta=0,Delta_prim=0;J_prim=0"
+
+    #r"C:\Users\aleks\Desktop\praca magisterska\spotkanie_30.11.2026\Delta=0,Delta_prim=0;J_prim=0\mag_all"
+    #r"C:\Users\aleks\Desktop\praca magisterska\spotkanie_30.11.2026\Delta=0,Delta_prim=0;J_prim=0\one_electron"
     #r"C:\Users\aleks\Desktop\praca magisterska\LIOMs_mag\scripts\fun_cor_data"
+    #r"C:\Users\aleks\Desktop\praca magisterska\spotkanie_30.11.2026\Delta=0,Delta_prim=0;J_prim=0"
+    #r"C:\Users\aleks\Desktop\praca magisterska\spotkanie_30.11.2026\Delta=0,Delta_prim=0;J_prim=0\initial_state_elctron+bozon"
+    r"C:\Users\aleks\Desktop\praca magisterska\spotkanie_30.11.2026\Delta=0,Delta_prim=0;J_prim=0\initial_state_one_elctron+zero_bozons"
 )
 
 # TRYB WYKRESU: "omega0", "g" albo "omega0_g".
@@ -34,16 +39,21 @@ TRYB_SKANU = "g"
 
 # Niezalezne wlaczanie metod korelacji.
 POKAZ_RANDOM_STATE = False
-POKAZ_TRACE = True
+POKAZ_TRACE = False
 POKAZ_FERMION_LOKALNY = False
+POKAZ_PROZNIA = True
 
 # Pozycja elektronu w trzeciej metodzie (zgodna z x w nazwie pliku).
 POZYCJA_FERMIONU = 5
+
+# Pozycja elektronu dla prozni bozonowej (takze dla plikow bez x w nazwie).
+POZYCJA_FERMIONU_PROZNIA = 4
 
 # Mozna wskazac konkretne pliki. None = automatyczne wyszukiwanie.
 PLIK = None
 PLIK_TRACE = None
 PLIK_FERMION_LOKALNY = None
+PLIK_PROZNIA = None
 
 # WYBOR WARTOSCI SPRZEZENIA (dla skanowania g)
 G_WYBRANE = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 3.0, 4.0, 5.0]
@@ -67,12 +77,12 @@ POMIN_BRAKUJACE_G = True
 # WYBOR FUNKCJI KORELACJI
 # Tutaj wpisujesz RZECZYWISTE operatory, ktore chcesz narysowac.
 WYBRANE_KORELACJE = [
-    #"C_slow_289_50_1_304_300_3",
+    #"Q_slow_289_50_1_304_300_3",
     #"C_slow_289_50_1_304_300",
     #"C_slow_289_50_1_304",
-    #"C_slow_289_50_1",
+    "Q_slow_289_50_1",
     #"C_slow_289_50",
-    # "Q_289",
+    #"Q_289",
     # "Q_50",
     # "Q_1",
     # "Q_304",
@@ -80,7 +90,7 @@ WYBRANE_KORELACJE = [
     # "Q_3",
     #"Q_slow_304_300"
     #"Q_slow_304_300_50_289",
-    "Q_slow_304_300_50_289_1_302_296_1130_52_3"
+    #"Q_slow_304_300_50_289_1_302_296_1130_52_3"
 ]
 
 # Plik z opisem elementow bazy operatorow (indeks, sektor RR/RI/IR/II, slowo ferm|bos).
@@ -157,8 +167,9 @@ output_folder = Path(__file__).resolve().parent
 
 def odczytaj_parametry(plik):
     # Obslugujemy pliki random state, trace oraz lokalnego elektronu.
+    # Dodatkowo elektron lokalny + proznia bozonowa.
     wzor = re.compile(
-        r"^Korelacje_(?:(?P<metoda>trace|fermion_lokalny)_)?ED_vs_"
+        r"^Korelacje_(?:(?P<metoda>trace|fermion_lokalny|proznia)_)?ED_vs_"
         r"(?P<skan>omega0_g|omega0|g)_t_"
         r"PBC(?P<PBC>true|false)(?P<reszta>.*)\.data$"
     )
@@ -193,6 +204,8 @@ def aktywne_metody():
         metody.append(("trace", PLIK_TRACE))
     if POKAZ_FERMION_LOKALNY:
         metody.append(("fermion_lokalny", PLIK_FERMION_LOKALNY))
+    if POKAZ_PROZNIA:
+        metody.append(("proznia", PLIK_PROZNIA))
     if not metody:
         raise ValueError("Wszystkie metody korelacji sa wylaczone.")
     return metody
@@ -204,6 +217,7 @@ def znajdz_pliki_metod(folder, skan):
         "random": ("Korelacje_ED_vs_", PLIK),
         "trace": ("Korelacje_trace_ED_vs_", PLIK_TRACE),
         "fermion_lokalny": ("Korelacje_fermion_lokalny_ED_vs_", PLIK_FERMION_LOKALNY),
+        "proznia": ("Korelacje_proznia_ED_vs_", PLIK_PROZNIA),
     }
 
     znalezione = {}
@@ -234,6 +248,12 @@ def znajdz_pliki_metod(folder, skan):
                 znacznik_x = f"_x{POZYCJA_FERMIONU}_tmin"
                 kandydaci = [p for p in kandydaci if znacznik_x in p.name]
 
+            if metoda == "proznia":
+                # Starsze pliki prozniowe nie maja x w nazwie.
+                kandydaci = [p for p in kandydaci if
+                             odczytaj_parametry(p).get("x", str(POZYCJA_FERMIONU_PROZNIA))
+                             == str(POZYCJA_FERMIONU_PROZNIA)]
+
             if not kandydaci:
                 raise FileNotFoundError(
                     f"Nie znaleziono pliku dla metody '{metoda}' i skanu '{skan}' "
@@ -260,6 +280,18 @@ def znajdz_pliki_metod(folder, skan):
                     f"Plik lokalnego elektronu ma x={x_z_pliku}, "
                     f"a POZYCJA_FERMIONU={POZYCJA_FERMIONU}:\n{plik}"
                 )
+
+        if metoda == "proznia":
+            if "x" in parametry:
+                x_z_pliku = int(parametry["x"])
+                if x_z_pliku != POZYCJA_FERMIONU_PROZNIA:
+                    raise ValueError(
+                        f"Plik prozniowy ma x={x_z_pliku}, "
+                        f"a POZYCJA_FERMIONU_PROZNIA={POZYCJA_FERMIONU_PROZNIA}:\n{plik}"
+                    )
+            else:
+                print(f"UWAGA: brak x w nazwie pliku prozniowego. "
+                      f"Przyjeto x={POZYCJA_FERMIONU_PROZNIA} z ustawien.")
 
         znalezione[metoda] = plik
         parametry_metod[metoda] = parametry
@@ -689,6 +721,8 @@ def rysuj_wykres(pliki, wybrane_korelacje, wartosci_wybrane=None):
         "random": ("Random state", "--"),
         "trace": ("Trace", "-"),
         "fermion_lokalny": ("localized electron", ":"),
+        #"proznia": ("electron+zero bosons", "-."),
+        "proznia": ("electron+boson", "-."),
     }
 
     # -------------------------------------------------------------------------
@@ -784,6 +818,13 @@ def rysuj_wykres(pliki, wybrane_korelacje, wartosci_wybrane=None):
     else:
         opis_pozycji = ""
 
+    if "proznia" in pliki:
+        x_proznia = parametry_metod["proznia"].get("x", str(POZYCJA_FERMIONU_PROZNIA))
+        if "fermion_lokalny" not in pliki:
+            opis_pozycji = rf",\; x_{{\mathrm{{ferm}}}}={x_proznia}"
+        elif x_proznia != x_fermionu:
+            opis_pozycji += rf",\; x_{{\mathrm{{vac}}}}={x_proznia}"
+
     tytul = (
         rf"$L={parametry['M']},\; "
         rf"N_{{\uparrow}}={parametry['N_up']},\; "
@@ -843,6 +884,11 @@ def rysuj_wykres(pliki, wybrane_korelacje, wartosci_wybrane=None):
     opis_stalego_parametru_plik = opis_stalego_parametru.replace("\\omega_0", "omega0")
     opis_metod = "_".join(pliki.keys())
     dopisek_pozycji = f"_x{POZYCJA_FERMIONU}" if "fermion_lokalny" in pliki else ""
+    if "proznia" in pliki:
+        if "fermion_lokalny" not in pliki:
+            dopisek_pozycji = f"_x{x_proznia}"
+        elif x_proznia != x_fermionu:
+            dopisek_pozycji += f"_xvac{x_proznia}"
     nazwa_wyniku = (
         f"korelacje_{opis_metod}_{opis_korelacji}"
         f"_L{parametry['M']}_{opis_stalego_parametru_plik}"

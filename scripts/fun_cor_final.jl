@@ -377,8 +377,8 @@ end
 # STAN POCZATKOWY - ELEKTRON + brak BOZONOWÓW
 function gen_stan_fermion_proznia(M::Int, pozycja::Int, baza_int, indeks_odwrotny)
     state_ferm = 1 << (pozycja - 1) # Jeden elektron na wybranej pozycji
-    # state_bos = 0 # Wszystkie spiny bozonowe skierowane w dol
-    state_bos = 1 << (pozycja - 1)  # Jeden bozon na wybranej pozycji
+    state_bos = 0 # Wszystkie spiny bozonowe skierowane w dol
+    #state_bos = 1 << (pozycja - 1)  # Jeden bozon na wybranej pozycji
 
     Psi_0 = zeros(ComplexF64, length(baza_int))
     indeks = get(indeks_odwrotny, (state_ferm, state_bos), 0)
