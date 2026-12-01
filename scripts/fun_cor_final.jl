@@ -358,7 +358,7 @@ function losuj_q1_gauss(n::Int)
     return q1 / norm(q1)
 end
 
-# # LOSOWY STAN POCZATKOWY - FERMION LOKALNY + BOZON Gauss
+# LOSOWY STAN POCZATKOWY - FERMION LOKALNY + BOZON Gauss
 function losuj_stan_fermion_lokalny(M::Int, pozycja::Int, baza_int, indeks_odwrotny)
     # Jeden elektron na wybranej pozycji
     state_ferm = 1 << (pozycja - 1)
@@ -371,6 +371,19 @@ function losuj_stan_fermion_lokalny(M::Int, pozycja::Int, baza_int, indeks_odwro
         indeks != 0 || error("Brak stanu w bazie")
         Psi_0[indeks] = Psi_bos[state_bos + 1]
     end
+    return Psi_0
+end
+
+# STAN POCZATKOWY - ELEKTRON + brak BOZONOWÓW
+function gen_stan_fermion_proznia(M::Int, pozycja::Int, baza_int, indeks_odwrotny)
+    state_ferm = 1 << (pozycja - 1) # Jeden elektron na wybranej pozycji
+    # state_bos = 0 # Wszystkie spiny bozonowe skierowane w dol
+    state_bos = 1 << (pozycja - 1)  # Jeden bozon na wybranej pozycji
+
+    Psi_0 = zeros(ComplexF64, length(baza_int))
+    indeks = get(indeks_odwrotny, (state_ferm, state_bos), 0)
+    Psi_0[indeks] = 1.0
+
     return Psi_0
 end
 
@@ -505,14 +518,14 @@ function main()
     # =========================================================================================
     # WYBOR SKANOWANIA
     SKAN_OMEGA0 = false
-    SKAN_G = false
+    SKAN_G = true
 
     # ARGUMENT omega_0
     if SKAN_OMEGA0
         # omega0_values = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 2.0, 4.0, 6.0, 8.0, 10.0]
         omega0_values = range(0.0, 2.0, length=11)
     else
-        omega0_values = [0.75]
+        omega0_values = [0.65]
         #omega0_values = [0.5]
         #omega0_values = [omega0]
     end
@@ -530,15 +543,15 @@ function main()
     # =========================================================================================
     # GENEROWANIE BAZY - Sektor magnetyzacji czy czy bez podziału na sektory 
     # cała magentyzacja
-    mag = :all
-    N_up = "all"
-    println("Generowanie pelnej bazy...")
-    baza_int, baza_bit, indeks_odwrotny = gen_baza_xxz(M; mag=mag)
-
-    # # sektor magnetyzacji
-    # mag = N_up - M / 2
-    # println("Generowanie bazy...")
+    # mag = :all
+    # N_up = "all"
+    # println("Generowanie pelnej bazy...")
     # baza_int, baza_bit, indeks_odwrotny = gen_baza_xxz(M; mag=mag)
+
+    # sektor magnetyzacji
+    mag = N_up - M / 2
+    println("Generowanie bazy...")
+    baza_int, baza_bit, indeks_odwrotny = gen_baza_xxz(M; mag=mag)
 
     # WCZYTANIE ZAPISANEJ BAZY OPERATOROW
     plik_bazy_operatorow = joinpath(@__DIR__, "liom_mag_dane", "bazy",
@@ -546,8 +559,8 @@ function main()
     lista_operatorow = wczytaj_baze_operatorow(plik_bazy_operatorow)
 
     # GENEROWANIE OPERATOROW Q Z BAZY - ich numery
-    # numery_operatorow = [1, 3, 50, 289, 300, 304]
-    numery_operatorow = [304, 300, 50, 289, 1, 302, 296, 1130, 52, 3]
+    numery_operatorow = [1, 3, 50, 289, 300, 304]
+    # numery_operatorow = [304, 300, 50, 289, 1, 302, 296, 1130, 52, 3]
     
 
     operatory_z_bazy = Dict{Int, Matrix{ComplexF64}}()
@@ -561,10 +574,10 @@ function main()
     #save_data(operatory_z_bazy[1], "Q_1", PBC; L_x=M, N_up=N_up)
     #save_data(operatory_z_bazy[3], "Q_3", PBC; L_x=M, N_up=N_up)
 
-    # ZAPIS MACIERZY WSZYSTKICH WYGENEROWANYCH OPERATOROW BAZOWYCH
-    for numer in numery_operatorow
-        save_data(real.(operatory_z_bazy[numer]), "Q_$(numer)", PBC; L_x=M, N_up=N_up)
-    end
+    # # ZAPIS MACIERZY WSZYSTKICH WYGENEROWANYCH OPERATOROW BAZOWYCH
+    # for numer in numery_operatorow
+    #     save_data(real.(operatory_z_bazy[numer]), "Q_$(numer)", PBC; L_x=M, N_up=N_up)
+    # end
 
     # WOLNY MOD dla M=3 ten schodzący do zera
     # c_289 = -5.1794706276320912e-01
@@ -574,17 +587,25 @@ function main()
     # c_300 = -3.6816385756565068e-01
     # c_3   = +4.2433580883231209e-02
 
-    # Po poprawkach z noramalizacja 
-    c_304  = -2.6041907678390436e-01
-    c_300  = -2.5824878923110756e-01
-    c_50   = +1.7020376939251633e-01
-    c_289  = -1.2753285248208693e-01
-    c_1    = -8.3172060099024156e-02
-    c_302  = -5.2022132040086280e-02
-    c_296  = -5.2022132040068052e-02
-    c_1130 = +2.6482744242583005e-02
-    c_52   = +1.7398432511722434e-02
-    c_3    = +1.4866449471539792e-02
+    # # Po poprawkach z noramalizacja 
+    # c_304  = -2.6041907678390436e-01
+    # c_300  = -2.5824878923110756e-01
+    # c_50   = +1.7020376939251633e-01
+    # c_289  = -1.2753285248208693e-01
+    # c_1    = -8.3172060099024156e-02
+    # c_302  = -5.2022132040086280e-02
+    # c_296  = -5.2022132040068052e-02
+    # c_1130 = +2.6482744242583005e-02
+    # c_52   = +1.7398432511722434e-02
+    # c_3    = +1.4866449471539792e-02
+
+    # Po poprawkach z normalizacja i z uwzględenieiem czynników wynikajacych z rozwinięcia operatorów w nogach
+    c_289 = -1.2948676569189344e-01
+    c_50  = +1.6944827705745213e-01
+    c_1   = -8.4236727233247335e-02
+    c_304 = -2.6033116027239067e-01
+    c_300 = -2.5978490028077633e-01
+    c_3   = +7.5012681878146286e-03
 
     # # MINIMALNA WARTOSC BEZWZGLEDNA WSPOLCZYNNIKA
     # DOKLADNOSC = 1e-8
@@ -645,39 +666,62 @@ function main()
     # Q_slow_full
     # ]
 
-    # Q_slow_304_300_50_289 = (
-    Q_slow_304_300 = (
-        c_304  * operatory_z_bazy[304] +
-        c_300  * operatory_z_bazy[300]
-    )
+    # # Q_slow_304_300_50_289 = (
+    # Q_slow_304_300 = (
+    #     c_304  * operatory_z_bazy[304] +
+    #     c_300  * operatory_z_bazy[300]
+    # )
 
+    # # Q_slow_304_300_50_289 = (
     # Q_slow_304_300_50_289 = (
-    Q_slow_304_300_50_289 = (
-        c_304  * operatory_z_bazy[304] +
-        c_300  * operatory_z_bazy[300] +
-        c_50   * operatory_z_bazy[50] +
-        c_289  * operatory_z_bazy[289]
-    )
+    #     c_304  * operatory_z_bazy[304] +
+    #     c_300  * operatory_z_bazy[300] +
+    #     c_50   * operatory_z_bazy[50] +
+    #     c_289  * operatory_z_bazy[289]
+    # )
 
+    # # Q_slow_304_300_50_289_1_302_296_1130_52_3 = (
     # Q_slow_304_300_50_289_1_302_296_1130_52_3 = (
-    Q_slow_304_300_50_289_1_302_296_1130_52_3 = (
-        c_304  * operatory_z_bazy[304] +
-        c_300  * operatory_z_bazy[300] +
-        c_50   * operatory_z_bazy[50] +
-        c_289  * operatory_z_bazy[289] +
-        c_1    * operatory_z_bazy[1] +
-        c_302  * operatory_z_bazy[302] +
-        c_296  * operatory_z_bazy[296] +
-        c_1130 * operatory_z_bazy[1130] +
-        c_52   * operatory_z_bazy[52] +
-        c_3    * operatory_z_bazy[3]
+    #     c_304  * operatory_z_bazy[304] +
+    #     c_300  * operatory_z_bazy[300] +
+    #     c_50   * operatory_z_bazy[50] +
+    #     c_289  * operatory_z_bazy[289] +
+    #     c_1    * operatory_z_bazy[1] +
+    #     c_302  * operatory_z_bazy[302] +
+    #     c_296  * operatory_z_bazy[296] +
+    #     c_1130 * operatory_z_bazy[1130] +
+    #     c_52   * operatory_z_bazy[52] +
+    #     c_3    * operatory_z_bazy[3]
+    # )
+
+    # # LISTA WOLNYCH MODÓW
+    # wolne_mody = Matrix[
+    #     Q_slow_304_300, 
+    #     Q_slow_304_300_50_289,
+    #     Q_slow_304_300_50_289_1_302_296_1130_52_3
+    # ]
+
+    # WOLNY MOD - 3 operatory
+    Q_slow_289_50_1 = (
+        c_289 * operatory_z_bazy[289] +
+        c_50  * operatory_z_bazy[50] +
+        c_1   * operatory_z_bazy[1]
+    )
+
+    # WOLNY MOD - 6 operatorow
+    Q_slow_289_50_1_304_300_3 = (
+        c_289 * operatory_z_bazy[289] +
+        c_50  * operatory_z_bazy[50] +
+        c_1   * operatory_z_bazy[1] +
+        c_304 * operatory_z_bazy[304] +
+        c_300 * operatory_z_bazy[300] +
+        c_3   * operatory_z_bazy[3]
     )
 
     # LISTA WOLNYCH MODÓW
     wolne_mody = Matrix[
-        Q_slow_304_300, 
-        Q_slow_304_300_50_289,
-        Q_slow_304_300_50_289_1_302_296_1130_52_3
+        Q_slow_289_50_1,
+        Q_slow_289_50_1_304_300_3
     ]
 
     baza_data = Matrix{Any}(undef, length(baza_int), 5)
@@ -688,11 +732,14 @@ function main()
         baza_data[i, 4] = baza_bit[i][1]
         baza_data[i, 5] = baza_bit[i][2]
     end
-    save_data(baza_data, "baza", PBC; L_x=M, N_up=N_up)
+    #save_data(baza_data, "baza", PBC; L_x=M, N_up=N_up)
 
     #Losowe stany
     Psi_0 = losuj_q1_gauss(length(baza_int))
-    # pozycja_fermionu = 5
+    #Elektron plus brak fononów
+    pozycja_fermionu = 5
+    Psi_0_proznia = gen_stan_fermion_proznia(M, pozycja_fermionu, baza_int, indeks_odwrotny)
+
     # Psi_0_fermion_lokalny = losuj_stan_fermion_lokalny(M, pozycja_fermionu, baza_int, indeks_odwrotny)
     # println("Pozycja elektronu: ", pozycja_fermionu)
     # println("Norma stanu lokalnego: ", norm(Psi_0_fermion_lokalny))
@@ -746,24 +793,37 @@ function main()
         )
     end
 
+    # # Pierwsze kolumny: parametry skanowania. Pozostale: Tr([H,Q]†[H,Q])/D.
+    # kolumny = vcat(kolumny_parametrow,
+    #     ["Q_$numer" for numer in numery_operatorow],
+    #     ["Q_slow_304_300", "Q_slow_304_300_50_289", "Q_slow_304_300_50_289_1_302_296_1130_52_3"]
+    # )
+    # wyniki = Matrix{Float64}(undef, liczba_punktow, length(kolumny))
+
+    # # Pierwsze kolumny: parametry, potem czas t. Pozosta wynikile: C_Q(t)
+    # kolumny_korelacji = vcat(kolumny_parametrow, ["t"],
+    #     ["Q_$numer" for numer in numery_operatorow],
+    #     ["Q_slow_304_300", "Q_slow_304_300_50_289", "Q_slow_304_300_50_289_1_302_296_1130_52_3"]
+    # )
+
     # Pierwsze kolumny: parametry skanowania. Pozostale: Tr([H,Q]†[H,Q])/D.
     kolumny = vcat(kolumny_parametrow,
         ["Q_$numer" for numer in numery_operatorow],
-        ["Q_slow_304_300", "Q_slow_304_300_50_289", "Q_slow_304_300_50_289_1_302_296_1130_52_3"]
+        ["Q_slow_289_50_1", "Q_slow_289_50_1_304_300_3"]
     )
     wyniki = Matrix{Float64}(undef, liczba_punktow, length(kolumny))
 
-    # Pierwsze kolumny: parametry, potem czas t. Pozosta wynikile: C_Q(t)
+    # Pierwsze kolumny: parametry, potem czas t. Pozostałe: C_Q(t)
     kolumny_korelacji = vcat(kolumny_parametrow, ["t"],
         ["Q_$numer" for numer in numery_operatorow],
-        ["Q_slow_304_300", "Q_slow_304_300_50_289", "Q_slow_304_300_50_289_1_302_296_1130_52_3"]
+        ["Q_slow_289_50_1", "Q_slow_289_50_1_304_300_3"]
     )
 
     # PARAMETRY KORELACJI CZASOWYCH
     t_MIN = 0.0
     t_MAX = 100.0
     #t_MAX = 0.0
-    t_POINTS = 201
+    t_POINTS = 101
     #t_POINTS = 1
     t_values = range(t_MIN, t_MAX, length=t_POINTS)
 
@@ -771,6 +831,7 @@ function main()
     wyniki_korelacji = Matrix{Float64}(undef, liczba_punktow * t_POINTS, length(kolumny_korelacji))
     wyniki_korelacji_trace = Matrix{Float64}(undef, liczba_punktow * t_POINTS, length(kolumny_korelacji))
     # wyniki_korelacji_lokalny = Matrix{Float64}(undef, liczba_punktow * t_POINTS, length(kolumny_korelacji))
+    wyniki_korelacji_proznia = Matrix{Float64}(undef, liczba_punktow * t_POINTS, length(kolumny_korelacji))
 
     #Threads.@threads for k_omega in eachindex(omega0_values)
         #omega0 = omega0_values[k_omega]
@@ -794,7 +855,7 @@ function main()
 
             # generowanie Hamiltonianu (operatory Q wygenerowano juz z bazy)
             H = gen_ham_xxz(M, J, Delta, PBC, baza_int, indeks_odwrotny, omega0, g)
-            save_data(H, "Ham", PBC; L_x=M, N_up, J, Delta, omega0, g)
+            #save_data(H, "Ham", PBC; L_x=M, N_up, J, Delta, omega0, g)
 
             # policzenie komutatorów i zapisanie wyników
             wyniki_komutatorow = Float64[]
@@ -830,11 +891,21 @@ function main()
 #                 dane_korelacji_lokalny[a] = przygotuj_korelacje_ED(wynik_H, A, Psi_0_fermion_lokalny)
 #             end
 
+            # ELEKTRON + brak bozonów
+            dane_korelacji_proznia = Vector{Any}(undef, length(operatory_korelacji))
+            Psi_proznia_wlasna = adjoint(wynik_H.vectors) * Psi_0_proznia
+            for a in 1:length(operatory_korelacji)
+                A_wlasna, _, _, W = dane_korelacji[a]
+                Phi_proznia_wlasna = A_wlasna * Psi_proznia_wlasna
+                dane_korelacji_proznia[a] = (A_wlasna, Psi_proznia_wlasna, Phi_proznia_wlasna, W)
+            end
+
             # NORMALIZACJA FUNKCJI KORELACJI: C(t) / C(0)
             fazy_0 = ones(ComplexF64, length(wynik_H.values))
             C_0 = [funkcja_korelacji_ED(dane, fazy_0) for dane in dane_korelacji]
             C_0_trace = [funkcja_korelacji_trace_ED(dane, fazy_0) for dane in dane_korelacji]
-            # C_0_lokalny = [funkcja_korelacji_ED(dane, fazy_0) for dane in dane_korelacji_lokalny]
+            # C_0_lokalny = [funkcja_korelacji_ED(dane, fazy_0) for dane in dane_korelacji_lokalny]o
+            C_0_proznia = [sum(abs2, A * Psi_0_proznia) for A in operatory_korelacji]
 
             # PETLA PO CZASIE
             #Threads.@threads for j in eachindex(t_values)
@@ -849,17 +920,22 @@ function main()
                 wyniki_korelacji_trace[wiersz, liczba_kolumn_parametrow + 1] = t
                 #wyniki_korelacji_lokalny[wiersz, 1:liczba_kolumn_parametrow] = parametry_wiersza
                 #wyniki_korelacji_lokalny[wiersz, liczba_kolumn_parametrow + 1] = t
+                wyniki_korelacji_proznia[wiersz, 1:liczba_kolumn_parametrow] = parametry_wiersza
+                wyniki_korelacji_proznia[wiersz, liczba_kolumn_parametrow + 1] = t
 
                 for a in 1:length(operatory_korelacji)
 
-                    # C_t = funkcja_korelacji_ED(dane_korelacji[a], fazy) / C_0[a]
-                    # wyniki_korelacji[wiersz, a + liczba_kolumn_parametrow + 1] = C_t
+                    C_t = funkcja_korelacji_ED(dane_korelacji[a], fazy) / C_0[a]
+                    wyniki_korelacji[wiersz, a + liczba_kolumn_parametrow + 1] = C_t
 
                     C_trace_t = funkcja_korelacji_trace_ED(dane_korelacji[a], fazy) / C_0_trace[a]
                     wyniki_korelacji_trace[wiersz, a + liczba_kolumn_parametrow + 1] = C_trace_t
 
                     # C_lokalny_t = funkcja_korelacji_ED(dane_korelacji_lokalny[a], fazy) / C_0_lokalny[a]
                     # wyniki_korelacji_lokalny[wiersz, a + liczba_kolumn_parametrow + 1] = C_lokalny_t
+
+                    C_proznia_t = funkcja_korelacji_ED(dane_korelacji_proznia[a], fazy) / C_0_proznia[a]
+                    wyniki_korelacji_proznia[wiersz, a + liczba_kolumn_parametrow + 1] = C_proznia_t
                 end
             end
         end
@@ -867,15 +943,18 @@ function main()
     # Zapis calej siatki po zakonczeniu petli: nazwa pliku odpowiada faktycznym kolumnom.
     save_wyniki_vs_g(wyniki, kolumny, PBC; 
         nazwa="Tr_komutatorow_vs_$(nazwa_skanu)", parametry_pliku...)
-    # save_korelacje_ED(wyniki_korelacji, kolumny_korelacji, PBC;
-    #     nazwa="Korelacje_ED_vs_$(nazwa_skanu)_t", parametry_pliku...,
-    #     tmin=t_MIN, tmax=t_MAX, nt=t_POINTS)
+    save_korelacje_ED(wyniki_korelacji, kolumny_korelacji, PBC;
+        nazwa="Korelacje_ED_vs_$(nazwa_skanu)_t", parametry_pliku...,
+        tmin=t_MIN, tmax=t_MAX, nt=t_POINTS)
     save_korelacje_ED(wyniki_korelacji_trace, kolumny_korelacji, PBC;
         nazwa="Korelacje_trace_ED_vs_$(nazwa_skanu)_t", parametry_pliku...,
         tmin=t_MIN, tmax=t_MAX, nt=t_POINTS)
     # save_korelacje_ED(wyniki_korelacji_lokalny, kolumny_korelacji, PBC;
         # nazwa="Korelacje_fermion_lokalny_ED_vs_$(nazwa_skanu)_t", parametry_pliku...,
         # x=pozycja_fermionu, tmin=t_MIN, tmax=t_MAX, nt=t_POINTS)
+    save_korelacje_ED(wyniki_korelacji_proznia, kolumny_korelacji, PBC;
+        nazwa="Korelacje_proznia_ED_vs_$(nazwa_skanu)_t", parametry_pliku...,
+        x=pozycja_fermionu, tmin=t_MIN, tmax=t_MAX, nt=t_POINTS)
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
