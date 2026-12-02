@@ -493,7 +493,7 @@ function main()
 
     # =========================================================================================
     # GENEROWANIE BAZY - Sektor magnetyzacji czy czy bez podziału na sektory 
-    # cała magentyzacja
+    # # cała magentyzacja
     # mag = :all
     # N_up = "all"
     # println("Generowanie pelnej bazy...")
@@ -523,6 +523,8 @@ function main()
     end
 
     save_data(operatory_z_bazy[289], "Q_289", PBC; L_x=M, N_up=N_up)
+    #wartosci = eigvals(Hermitian(operatory_z_bazy[289]))
+    #println(unique(round.(wartosci, digits=6)))
 
     # # ZAPIS MACIERZY WSZYSTKICH WYGENEROWANYCH OPERATOROW BAZOWYCH
     # for numer in numery_operatorow
@@ -695,6 +697,9 @@ function main()
             # GENEROWANIE HAMILTONIANU
             H = gen_ham_xxz(M, J, Delta, PBC, baza_int, indeks_odwrotny, omega0, g)
             save_data(H, "Ham", PBC; L_x=M, N_up, J, Delta, omega0, g)
+            #wartosci = eigvals(Hermitian(H))
+            #println(unique(round.(wartosci, digits=6)))
+
 
             # POLICZENIE KOMUTATORÓW Tr([H,Q]†[H,Q]) I ZAPISANIE WYNIKÓW
             wyniki_komutatorow = Float64[]
