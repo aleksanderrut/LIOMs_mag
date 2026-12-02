@@ -47,7 +47,7 @@ POKAZ_PROZNIA = True
 POZYCJA_FERMIONU = 5
 
 # Pozycja elektronu dla prozni bozonowej (takze dla plikow bez x w nazwie).
-POZYCJA_FERMIONU_PROZNIA = 4
+POZYCJA_FERMIONU_PROZNIA = 5
 
 # Mozna wskazac konkretne pliki. None = automatyczne wyszukiwanie.
 PLIK = None
@@ -77,10 +77,10 @@ POMIN_BRAKUJACE_G = True
 # WYBOR FUNKCJI KORELACJI
 # Tutaj wpisujesz RZECZYWISTE operatory, ktore chcesz narysowac.
 WYBRANE_KORELACJE = [
-    #"Q_slow_289_50_1_304_300_3",
+    "Q_slow_289_50_1_304_300_3",
     #"C_slow_289_50_1_304_300",
     #"C_slow_289_50_1_304",
-    "Q_slow_289_50_1",
+    #"Q_slow_289_50_1",
     #"C_slow_289_50",
     #"Q_289",
     # "Q_50",

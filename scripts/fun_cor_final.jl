@@ -387,6 +387,20 @@ function gen_stan_fermion_proznia(M::Int, pozycja::Int, baza_int, indeks_odwrotn
     return Psi_0
 end
 
+# STAN POCZATKOWY - FERMION + BOZON W SEKTORZE PEDOWYM
+function gen_stan_fermion_bozon_k(M::Int, odleglosc::Int, n_k::Int,baza_int, indeks_odwrotny)
+    Psi_0 = zeros(ComplexF64, length(baza_int))
+    k = 2 * pi * n_k / M     # Wartosc pedu
+    for j in 0:M-1
+        state_ferm = 1 << j # Polozenie fermionu
+        state_bos = 1 << mod(j + odleglosc, M) # Polozenie bozonu z uwzglednieniem PBC
+
+        indeks = indeks_odwrotny[(state_ferm, state_bos)]
+        Psi_0[indeks] = exp(-im * k * j) / sqrt(M) # Amplituda z odpowiednia faza
+    end
+    return Psi_0
+end
+
 # Przygotowanie korelacji ED - transformacja operatora wykonywana tylko raz dla kazdego g
 function przygotuj_korelacje_ED(wynik_H, A, Psi_0)
     V = wynik_H.vectors
