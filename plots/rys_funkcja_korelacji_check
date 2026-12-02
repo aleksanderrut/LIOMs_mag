@@ -1,0 +1,159 @@
+from pathlib import Path
+import numpy as np
+import matplotlib.pyplot as plt
+
+# =============================================================================
+# USTAWIENIA
+# =============================================================================
+FONT_SIZE = 14
+plt.rcParams["font.size"] = FONT_SIZE
+
+FOLDER_DANE = Path(
+    r"C:\Users\aleks\Desktop\praca magisterska\meeting_08.12.2026\check"
+)
+
+# Niezalezne przelaczniki pieciu krzywych.
+POKAZ_ED_NK0 = True
+POKAZ_ED_NK4 = True
+POKAZ_ED_LOSOWY = False
+POKAZ_XTX_K10 = True
+POKAZ_XTX_K14 = True
+
+# Z plikow ED rysujemy tylko te kolumne (bez normalizacji).
+WYBRANY_OPERATOR = "Q_289"
+
+# Korekta dodatkowego czynnika 2 w operatorze Q_289: C(t) / 4.
+KOREKTA_Q289 = True
+
+PLIK_ED_NK0 = FOLDER_DANE / (
+    "Korelacje_fermion_bozon_bez_normy_ED_vs_punkt_t_PBCtrue_L_x9_N_up1_J1.0_Delta0.001_omega00.65_g1.0_nk0_r-1_tmin0.01_tmax100.0_nt10000.data"
+)
+PLIK_ED_NK4 = FOLDER_DANE / (
+    "Korelacje_fermion_bozon_bez_normy_ED_vs_punkt_t_PBCtrue_L_x9_N_up1_J1.0_Delta0.001_omega00.65_g1.0_nk4_r-1_tmin0.01_tmax100.0_nt10000.data"
+)
+PLIK_ED_LOSOWY = FOLDER_DANE / (
+    "Korelacje_losowy_bez_normy_ED_vs_punkt_t_PBCtrue_L_x9_N_up1_J1.0_Delta0.001_omega00.65_g1.0_tmin0.01_tmax100.0_nt10000.data"
+)
+PLIK_XTX_K10 = FOLDER_DANE / "xtx_Nh30_L19_g1.00_om0.65_tp0.00_k10.dat"
+PLIK_XTX_K14 = FOLDER_DANE / "xtx_Nh30_L19_g1.00_om0.65_tp0.00_k14.dat"
+
+# Format wykresu
+SKALA_Y = "linear"
+POKAZ_SIATKE = True
+POKAZ_PUNKTY = False
+X_MIN = 0.0
+X_MAX = 100.0
+Y_MIN = None
+Y_MAX = None
+FIGSIZE = (15.0, 6.5)
+LINE_WIDTH = 2.0
+
+show_plot = True
+save_plot = False
+save_png = False
+dpi = 300
+output_folder = Path(__file__).resolve().parent
+
+
+# =============================================================================
+# WCZYTYWANIE DANYCH
+# =============================================================================
+def wczytaj_ed(plik):
+    """Wczytuje czas i wybrana kolumne po nazwie z naglowka ED."""
+    with plik.open("r", encoding="utf-8-sig") as f:
+        kolumny = f.readline().strip().split()
+    for nazwa in ("t", WYBRANY_OPERATOR):
+        if nazwa not in kolumny:
+            raise ValueError(f"Brak kolumny {nazwa!r} w {plik.name}. Dostepne: {kolumny}")
+    dane = np.loadtxt(plik, skiprows=1, ndmin=2)
+    if dane.size == 0 or dane.shape[1] != len(kolumny):
+        raise ValueError(f"Nieprawidlowy rozmiar danych ED: {plik}")
+    t = dane[:, kolumny.index("t")]
+    C_t = dane[:, kolumny.index(WYBRANY_OPERATOR)]
+    if KOREKTA_Q289 and WYBRANY_OPERATOR == "Q_289":
+        C_t = C_t / 4.0
+    kolejnosc = np.argsort(t)
+    return t[kolejnosc], C_t[kolejnosc]
+
+
+def wczytaj_xtx(plik):
+    """Pliki XTX nie maja naglowka: kolumna 1 = t, kolumna 2 = wynik."""
+    dane = np.loadtxt(plik, ndmin=2)
+    if dane.size == 0 or dane.shape[1] != 2:
+        raise ValueError(f"Plik XTX musi miec dwie kolumny: {plik}")
+    kolejnosc = np.argsort(dane[:, 0])
+    return dane[kolejnosc, 0], dane[kolejnosc, 1]
+
+
+# =============================================================================
+# RYSOWANIE
+# =============================================================================
+def rysuj_wykres():
+    konfiguracja = [
+        (POKAZ_ED_NK0, PLIK_ED_NK0, wczytaj_ed,
+         r"Alex: $k=0$", "tab:blue", "-", "ed_nk0"),
+        (POKAZ_ED_NK4, PLIK_ED_NK4, wczytaj_ed,
+         r"Alex: $k=8\pi/9$", "tab:orange", "-", "ed_nk4"),
+        (POKAZ_ED_LOSOWY, PLIK_ED_LOSOWY, wczytaj_ed,
+         r"Alex: random state", "tab:green", "-", "ed_losowy"),
+        (POKAZ_XTX_K10, PLIK_XTX_K10, wczytaj_xtx,
+         r"Janez: $k=0$", "black", "--", "xtx_k10"),
+        (POKAZ_XTX_K14, PLIK_XTX_K14, wczytaj_xtx,
+         r"Janez: $k=8\pi/9$", "#A23B72", "--", "xtx_k14"),
+    ]
+    if not any(wiersz[0] for wiersz in konfiguracja):
+        raise ValueError("Wszystkie krzywe sa wylaczone.")
+
+    fig, ax = plt.subplots(figsize=FIGSIZE)
+    fig.patch.set_facecolor("white")
+    ax.set_facecolor("white")
+    fig.subplots_adjust(left=0.075, right=0.715, bottom=0.14, top=0.86)
+    narysowane = []
+
+    for pokaz, plik, wczytaj, podpis, kolor, styl, identyfikator in konfiguracja:
+        if not pokaz:
+            continue
+        if not plik.is_file():
+            raise FileNotFoundError(f"Nie znaleziono pliku:\n{plik}")
+        t, C_t = wczytaj(plik)
+        ax.plot(t, C_t, label=podpis, color=kolor, linestyle=styl,
+                linewidth=LINE_WIDTH, marker="o" if POKAZ_PUNKTY else None,
+                markersize=3.5)
+        narysowane.append(identyfikator)
+        print(f"{identyfikator:12s}: {plik}")
+
+    ax.set_xlabel(r"$t$", fontsize=FONT_SIZE, labelpad=3)
+    ax.set_ylabel(r"$C_Q(t)$", fontsize=FONT_SIZE, labelpad=4)
+    # if KOREKTA_Q289 and WYBRANY_OPERATOR == "Q_289":
+    #     ax.set_ylabel(r"$C_{Q_{289}/2}(t)$ / XTX", fontsize=FONT_SIZE, labelpad=4)
+    indeks = WYBRANY_OPERATOR.removeprefix("Q_")
+    fig.suptitle(rf"$Q_{{{indeks}}}$, $g=1.0,\; \omega_0=0.65,\; \Delta=0.001,\; J=1.0,\; L=9$", fontsize=FONT_SIZE, y=0.975)
+    ax.set_yscale(SKALA_Y)
+    ax.set_xlim(X_MIN, X_MAX)
+    ax.set_ylim(Y_MIN, Y_MAX)
+    ax.tick_params(axis="both", labelsize=FONT_SIZE, pad=2)
+    ax.grid(POKAZ_SIATKE, alpha=0.20, linewidth=0.7)
+    ax.set_axisbelow(True)
+    ax.legend(loc="upper left", bbox_to_anchor=(1.025, 1.0),
+              fontsize=FONT_SIZE, frameon=False, ncol=1,
+              labelspacing=0.45, handlelength=2.0, borderaxespad=0.0)
+
+    nazwa_wyniku = f"check_{WYBRANY_OPERATOR}_g1_omega00.65_" + "_".join(narysowane)
+    if KOREKTA_Q289 and WYBRANY_OPERATOR == "Q_289":
+        nazwa_wyniku += "_ED_div4"
+    if save_plot or save_png:
+        output_folder.mkdir(parents=True, exist_ok=True)
+    if save_plot:
+        fig.savefig(output_folder / f"{nazwa_wyniku}.pdf", dpi=dpi,
+                    bbox_inches="tight", pad_inches=0.015,
+                    transparent=False, facecolor="white", edgecolor="white")
+    if save_png:
+        fig.savefig(output_folder / f"{nazwa_wyniku}.png", dpi=dpi,
+                    bbox_inches="tight", pad_inches=0.015, transparent=True)
+    if show_plot:
+        plt.show()
+    plt.close(fig)
+
+
+if __name__ == "__main__":
+    rysuj_wykres()
