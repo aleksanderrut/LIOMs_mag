@@ -703,7 +703,7 @@ function main()
                 push!(wyniki_komutatorow, wynik)
             end
             wyniki_wolnych_modow = Float64[]
-            
+
             for Q in wolne_mody 
                 _, wynik = oblicz_komutator(H, Q)
                 push!(wyniki_wolnych_modow, wynik)
@@ -742,6 +742,8 @@ function main()
             # fazy_0 = ones(ComplexF64, length(wynik_H.values))
             # C_0 = [funkcja_korelacji_ED(dane, fazy_0) for dane in dane_korelacji]
             # C_0_trace = [funkcja_korelacji_trace_ED(dane, fazy_0) for dane in dane_korelacji]
+            # C_0_k0 = [funkcja_korelacji_ED(dane, fazy_0) for dane in dane_korelacji_k0]
+            # C_0_k4 = [funkcja_korelacji_ED(dane, fazy_0) for dane in dane_korelacji_k4]
            
             # PETLA PO CZASIE
             #Threads.@threads for j in eachindex(t_values)
@@ -767,15 +769,19 @@ function main()
                 for a in 1:length(operatory_korelacji)
                     # STAN LOSOWY
                     C_t = funkcja_korelacji_ED(dane_korelacji[a], fazy)
+                    #C_t /= C_0[a]
                     wyniki_korelacji[wiersz, a + liczba_kolumn_parametrow + 1] = C_t
                     # KORELACJA SLADOWA
                     C_trace_t = funkcja_korelacji_trace_ED(dane_korelacji[a], fazy)
+                    #C_trace_t /= C_0_trace[a]
                     wyniki_korelacji_trace[wiersz, a + liczba_kolumn_parametrow + 1] = C_trace_t
                     # STAN k=0
                     C_k0_t = funkcja_korelacji_ED(dane_korelacji_k0[a], fazy)
+                    #C_k0_t /= C_0_k0[a]
                     wyniki_korelacji_k0[wiersz, a + liczba_kolumn_parametrow + 1] = C_k0_t
                     # STAN k=8pi/9
                     C_k4_t = funkcja_korelacji_ED(dane_korelacji_k4[a], fazy)
+                    #C_k4_t /= C_0_k4[a]
                     wyniki_korelacji_k4[wiersz, a + liczba_kolumn_parametrow + 1] = C_k4_t
                 end
             end
