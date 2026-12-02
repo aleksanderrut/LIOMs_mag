@@ -476,9 +476,8 @@ function main()
         # omega0_values = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 2.0, 4.0, 6.0, 8.0, 10.0]
         omega0_values = range(0.0, 2.0, length=11)
     else
-        omega0_values = [0.65]
-        #omega0_values = [0.5]
-        #omega0_values = [omega0]
+        #omega0_values = [0.65]
+        omega0_values = [omega0]
     end
 
     # ARGUMENT g
@@ -487,7 +486,8 @@ function main()
         g_values = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 3.0, 4.0, 5.0]
         #g_values = [0.0, 0.25, 0.5, 0.75, 1.0]
     else
-        g_values = [1.0]
+        #g_values = [1.0]
+        g_values = [g]
     end
     # =========================================================================================
 
