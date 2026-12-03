@@ -524,7 +524,7 @@ function main()
         # operatory_z_bazy[numer] = normalizuj_operator_HS(Q)
     end
 
-    save_data(operatory_z_bazy[289], "Q_289", PBC; L_x=M, N_up=N_up)
+    #save_data(operatory_z_bazy[289], "Q_289", PBC; L_x=M, N_up=N_up)
     #wartosci = eigvals(Hermitian(operatory_z_bazy[289]))
     #println(unique(round.(wartosci, digits=6)))
 
@@ -591,7 +591,7 @@ function main()
 
     # LOSOWY STAN _ GAUSS
     Psi_0 = losuj_q1_gauss(length(baza_int))
-    save_data(Psi_0, "Psi_0_losowy", PBC; L_x=M, N_up=N_up)
+    #save_data(Psi_0, "Psi_0_losowy", PBC; L_x=M, N_up=N_up)
     println("Norma Psi_0 = ", norm(Psi_0))
 
     # STANY TRANSLACYJNIE NIEZMIENNICZE
@@ -600,8 +600,8 @@ function main()
     n_k4 = 4
     Psi_0_k0 = gen_stan_fermion_bozon_k(M, odleglosc, n_k0, baza_int, indeks_odwrotny)
     Psi_0_k4 = gen_stan_fermion_bozon_k(M, odleglosc, n_k4, baza_int, indeks_odwrotny)
-    save_data(Psi_0_k0, "Psi_0_fermion_bozon", PBC; L_x=M, N_up=N_up, nk=n_k0, r=odleglosc)
-    save_data(Psi_0_k4, "Psi_0_fermion_bozon", PBC; L_x=M, N_up=N_up, nk=n_k4, r=odleglosc)
+    #save_data(Psi_0_k0, "Psi_0_fermion_bozon", PBC; L_x=M, N_up=N_up, nk=n_k0, r=odleglosc)
+    ##save_data(Psi_0_k4, "Psi_0_fermion_bozon", PBC; L_x=M, N_up=N_up, nk=n_k4, r=odleglosc)
     println("Norma Psi_0_k0 = ", norm(Psi_0_k0))
     println("Norma Psi_0_k4 = ", norm(Psi_0_k4))
 
@@ -698,7 +698,7 @@ function main()
 
             # GENEROWANIE HAMILTONIANU
             H = gen_ham_xxz(M, J, Delta, PBC, baza_int, indeks_odwrotny, omega0, g)
-            save_data(H, "Ham", PBC; L_x=M, N_up, J, Delta, omega0, g)
+            #save_data(H, "Ham", PBC; L_x=M, N_up, J, Delta, omega0, g)
             #wartosci = eigvals(Hermitian(H))
             #println(unique(round.(wartosci, digits=6)))
 
