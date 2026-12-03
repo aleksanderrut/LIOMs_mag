@@ -353,15 +353,17 @@ function funkcja_korelacji_ED(dane, fazy)
     A_wlasna, Psi_wlasna, Phi_wlasna, W = dane
     Psi_t = fazy .* Psi_wlasna
     Phi_t = fazy .* Phi_wlasna
-    C_t = dot(Psi_t, A_wlasna * Phi_t)
+    #C_t = dot(Psi_t, A_wlasna * Phi_t)
+    C_t = dot(Psi_t, A_wlasna * Psi_t)
     return real(C_t)
 end
 
 # Funkcja korelacji sladowej T -> inf z wykorzystaniem ED
 function funkcja_korelacji_trace_ED(dane, fazy)
     A_wlasna, Psi_wlasna, Phi_wlasna, W = dane
-    C_t = dot(fazy, W * fazy)
-    return real(C_t) / length(fazy)
+    #C_t = dot(fazy, W * fazy)
+    #return real(C_t) / length(fazy)
+    return real(tr(A_wlasna))/length(fazy)
 end
 
 #ZAPIS - OGOLNY
@@ -662,10 +664,10 @@ function main()
     )
 
     # PARAMETRY KORELACJI CZASOWYCH
-    t_MIN = 0.01
+    t_MIN = 0.0
     t_MAX = 100.0
     #t_MAX = 0.0
-    t_POINTS = 10000
+    t_POINTS = 201
     #t_POINTS = 1
     t_values = range(t_MIN, t_MAX, length=t_POINTS)
 
