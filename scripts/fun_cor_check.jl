@@ -353,17 +353,17 @@ function funkcja_korelacji_ED(dane, fazy)
     A_wlasna, Psi_wlasna, Phi_wlasna, W = dane
     Psi_t = fazy .* Psi_wlasna
     Phi_t = fazy .* Phi_wlasna
-    #C_t = dot(Psi_t, A_wlasna * Phi_t)
-    C_t = dot(Psi_t, A_wlasna * Psi_t)
+    C_t = dot(Psi_t, A_wlasna * Phi_t)
+    #C_t = dot(Psi_t, A_wlasna * Psi_t) #liczenie wartosci oczekiwanej w czasie
     return real(C_t)
 end
 
 # Funkcja korelacji sladowej T -> inf z wykorzystaniem ED
 function funkcja_korelacji_trace_ED(dane, fazy)
     A_wlasna, Psi_wlasna, Phi_wlasna, W = dane
-    #C_t = dot(fazy, W * fazy)
-    #return real(C_t) / length(fazy)
-    return real(tr(A_wlasna))/length(fazy)
+    C_t = dot(fazy, W * fazy)
+    return real(C_t) / length(fazy)
+    #return real(tr(A_wlasna))/length(fazy) #liczenie wartosci oczekiwanej w czasie
 end
 
 #ZAPIS - OGOLNY
@@ -512,12 +512,12 @@ function main()
     lista_operatorow = wczytaj_baze_operatorow(plik_bazy_operatorow)
 
     # GENEROWANIE OPERATOROW Q Z BAZY - ich numery
-    numery_operatorow = [1, 3, 50, 289, 300, 304]
+    numery_operatorow = [1, 3, 50, 289, 300, 304, 225]
     
     operatory_z_bazy = Dict{Int, Matrix{ComplexF64}}()
     for numer in numery_operatorow
         Q = generuj_operator_z_bazy(numer, lista_operatorow, M, baza_int, indeks_odwrotny, PBC)
-        if numer == 289 # Korekta tylko dla operatora Q_289
+        if numer == 289 || numer == 225 # Korekta tylko dla operatora Q_289 i Q_225
             Q ./= 2.0
         end
         operatory_z_bazy[numer] = Q
@@ -660,7 +660,7 @@ function main()
     # Pierwsze kolumny: parametry, potem czas t. Pozostałe: C_Q(t)
     kolumny_korelacji = vcat(kolumny_parametrow, ["t"],
         ["Q_$numer" for numer in numery_operatorow],
-        ["Q_slow_289_50_1", "Q_slow_289_50_1_304_300_3"]
+        ["Q_slow_289_50_1", "Q_slow_289_50_1_304_300_3", "H"]
     )
 
     # PARAMETRY KORELACJI CZASOWYCH
@@ -720,6 +720,7 @@ function main()
             # KORELACJA CZASOWA ED
             operatory_korelacji = Matrix[operatory_z_bazy[numer] for numer in numery_operatorow]
             append!(operatory_korelacji, wolne_mody) # dodanie wolnych modów do listy operatorów korelacji
+            push!(operatory_korelacji, H) # Dodanie Hamiltonianu
             # DIAGONALIZACJA ED - RAZ DLA KAZDEGO g lub omega_0
             wynik_H = eigen(Symmetric(H))
 
