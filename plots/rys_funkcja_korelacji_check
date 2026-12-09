@@ -10,7 +10,8 @@ FONT_SIZE = 14
 plt.rcParams["font.size"] = FONT_SIZE
 
 FOLDER_DANE = Path(
-    r"C:\Users\aleks\Desktop\praca magisterska\meeting_08.12.2026\check"
+    #r"C:\Users\aleks\Desktop\praca magisterska\meeting_08.12.2026\check"
+    r"C:\Users\aleks\Desktop\praca magisterska\LIOMs_mag\scripts\fun_cor_data"
 )
 
 # WYBOR KRZYWYCH

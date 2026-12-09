@@ -331,6 +331,7 @@ function gen_stan_fermion_bozon_k(M::Int, odleglosc::Int, n_k::Int,baza_int, ind
     for j in 0:M-1
         state_ferm = 1 << j # Polozenie fermionu
         state_bos = 1 << mod(j + odleglosc, M) # Polozenie bozonu z uwzglednieniem PBC
+        #state_bos = 0 << mod(j + odleglosc, M) Brak bozonów
 
         indeks = indeks_odwrotny[(state_ferm, state_bos)]
         Psi_0[indeks] = exp(-im * k * j) / sqrt(M) # Amplituda z odpowiednia faza
@@ -353,7 +354,7 @@ function funkcja_korelacji_ED(dane, fazy)
     A_wlasna, Psi_wlasna, Phi_wlasna, W = dane
     Psi_t = fazy .* Psi_wlasna
     Phi_t = fazy .* Phi_wlasna
-    C_t = dot(Psi_t, A_wlasna * Phi_t)
+    C_t = dot(Psi_t, A_wlasna * Phi_t) #liczenie funkcji korelacji w czasie
     #C_t = dot(Psi_t, A_wlasna * Psi_t) #liczenie wartosci oczekiwanej w czasie
     return real(C_t)
 end
@@ -597,13 +598,17 @@ function main()
     # STANY TRANSLACYJNIE NIEZMIENNICZE
     odleglosc = -1 # bo indeksuje w kodzie odwrotnie
     n_k0 = 0
-    n_k4 = 4
+    #n_k4 = 4
+    n_k3 = 3
     Psi_0_k0 = gen_stan_fermion_bozon_k(M, odleglosc, n_k0, baza_int, indeks_odwrotny)
-    Psi_0_k4 = gen_stan_fermion_bozon_k(M, odleglosc, n_k4, baza_int, indeks_odwrotny)
-    #save_data(Psi_0_k0, "Psi_0_fermion_bozon", PBC; L_x=M, N_up=N_up, nk=n_k0, r=odleglosc)
-    ##save_data(Psi_0_k4, "Psi_0_fermion_bozon", PBC; L_x=M, N_up=N_up, nk=n_k4, r=odleglosc)
+    #Psi_0_k4 = gen_stan_fermion_bozon_k(M, odleglosc, n_k4, baza_int, indeks_odwrotny)
+    Psi_0_k3 = gen_stan_fermion_bozon_k(M, odleglosc, n_k3, baza_int, indeks_odwrotny)
+    save_data(Psi_0_k3, "Psi_0_fermion_bozon", PBC; L_x=M, N_up=N_up, nk=n_k3, r=odleglosc)
+    save_data(Psi_0_k0, "Psi_0_fermion_bozon", PBC; L_x=M, N_up=N_up, nk=n_k0, r=odleglosc)
+    #save_data(Psi_0_k4, "Psi_0_fermion_bozon", PBC; L_x=M, N_up=N_up, nk=n_k4, r=odleglosc)
     println("Norma Psi_0_k0 = ", norm(Psi_0_k0))
-    println("Norma Psi_0_k4 = ", norm(Psi_0_k4))
+    # println("Norma Psi_0_k4 = ", norm(Psi_0_k4))
+    println("Norma Psi_0_k3 = ", norm(Psi_0_k3))
 
     # USTALENIE RODZAJU SKANOWANIA
     skan_omega0 = length(omega0_values) > 1
@@ -667,7 +672,7 @@ function main()
     t_MIN = 0.0
     t_MAX = 100.0
     #t_MAX = 0.0
-    t_POINTS = 201
+    t_POINTS = 501
     #t_POINTS = 1
     t_values = range(t_MIN, t_MAX, length=t_POINTS)
 
@@ -675,7 +680,8 @@ function main()
     wyniki_korelacji = Matrix{Float64}(undef, liczba_punktow * t_POINTS, length(kolumny_korelacji))
     wyniki_korelacji_trace = Matrix{Float64}(undef, liczba_punktow * t_POINTS, length(kolumny_korelacji))
     wyniki_korelacji_k0 = Matrix{Float64}(undef, liczba_punktow * t_POINTS, length(kolumny_korelacji))
-    wyniki_korelacji_k4 = Matrix{Float64}(undef, liczba_punktow * t_POINTS, length(kolumny_korelacji))
+    #wyniki_korelacji_k4 = Matrix{Float64}(undef, liczba_punktow * t_POINTS, length(kolumny_korelacji))
+    wyniki_korelacji_k3 = Matrix{Float64}(undef, liczba_punktow * t_POINTS, length(kolumny_korelacji))
 
     #Threads.@threads for k_omega in eachindex(omega0_values)
         #omega0 = omega0_values[k_omega]
@@ -702,7 +708,6 @@ function main()
             #wartosci = eigvals(Hermitian(H))
             #println(unique(round.(wartosci, digits=6)))
 
-
             # POLICZENIE KOMUTATORÓW Tr([H,Q]†[H,Q]) I ZAPISANIE WYNIKÓW
             wyniki_komutatorow = Float64[]
             for numer in numery_operatorow
@@ -723,6 +728,7 @@ function main()
             push!(operatory_korelacji, H) # Dodanie Hamiltonianu
             # DIAGONALIZACJA ED - RAZ DLA KAZDEGO g lub omega_0
             wynik_H = eigen(Symmetric(H))
+            #Psi_0 = wynik_H.vectors[:, 1] # stan losowy staje się stan konkretenym czyli podstawowym
 
             # LOSOWY STAN POCZATKOWY
             dane_korelacji = Vector{Any}(undef, length(operatory_korelacji))
@@ -734,16 +740,20 @@ function main()
 
             # STANY POCZATKOWE W SEKTORACH K
             dane_korelacji_k0 = Vector{Any}(undef, length(operatory_korelacji))
-            dane_korelacji_k4 = Vector{Any}(undef, length(operatory_korelacji))
+            #dane_korelacji_k4 = Vector{Any}(undef, length(operatory_korelacji))
+            dane_korelacji_k3 = Vector{Any}(undef, length(operatory_korelacji))
             Psi_k0_wlasna = adjoint(wynik_H.vectors) * Psi_0_k0 # baza własna Hamiltonianu
-            Psi_k4_wlasna = adjoint(wynik_H.vectors) * Psi_0_k4
+            # Psi_k3_wlasna = adjoint(wynik_H.vectors) * Psi_0_k3
+            Psi_k3_wlasna = adjoint(wynik_H.vectors) * Psi_0_k3
             for a in 1:length(operatory_korelacji)
                 A_wlasna, _, _, W = dane_korelacji[a] # Pobranie wczesniej przetransformowanego operatora
                 Phi_k0_wlasna = A_wlasna * Psi_k0_wlasna # Dzialanie operatora na stany poczatkowe
-                Phi_k4_wlasna = A_wlasna * Psi_k4_wlasna
+                # Phi_k3_wlasna = A_wlasna * Psi_k3_wlasna
+                Phi_k3_wlasna = A_wlasna * Psi_k3_wlasna
 
                 dane_korelacji_k0[a] = (A_wlasna, Psi_k0_wlasna, Phi_k0_wlasna, W)
-                dane_korelacji_k4[a] = (A_wlasna, Psi_k4_wlasna, Phi_k4_wlasna, W)
+                #dane_korelacji_k4[a] = (A_wlasna, Psi_k4_wlasna, Phi_k4_wlasna, W)
+                dane_korelacji_k3[a] = (A_wlasna, Psi_k3_wlasna, Phi_k3_wlasna, W)
             end
 
             # # NORMALIZACJA FUNKCJI KORELACJI: C(t) / C(0)
@@ -752,11 +762,12 @@ function main()
             # C_0_trace = [funkcja_korelacji_trace_ED(dane, fazy_0) for dane in dane_korelacji]
             # C_0_k0 = [funkcja_korelacji_ED(dane, fazy_0) for dane in dane_korelacji_k0]
             # C_0_k4 = [funkcja_korelacji_ED(dane, fazy_0) for dane in dane_korelacji_k4]
-           
+
             # PETLA PO CZASIE
             #Threads.@threads for j in eachindex(t_values)
                 #t = t_values[j]
             for (j, t) in enumerate(t_values)
+                #println("Energy !!!!! ", wynik_H.values[1]) pokazywanie energi podstawowej
                 fazy = exp.(-im .* wynik_H.values .* t)
                 wiersz = (wiersz_parametrow - 1) * t_POINTS + j
 
@@ -769,10 +780,14 @@ function main()
                 # STAN k=0
                 wyniki_korelacji_k0[wiersz, 1:liczba_kolumn_parametrow] = parametry_wiersza
                 wyniki_korelacji_k0[wiersz, liczba_kolumn_parametrow + 1] = t
-                # STAN k=8pi/9
-                wyniki_korelacji_k4[wiersz, 1:liczba_kolumn_parametrow] = parametry_wiersza
-                wyniki_korelacji_k4[wiersz, liczba_kolumn_parametrow + 1] = t        
+                # # STAN k=8pi/9
+                # wyniki_korelacji_k4[wiersz, 1:liczba_kolumn_parametrow] = parametry_wiersza
+                # wyniki_korelacji_k4[wiersz, liczba_kolumn_parametrow + 1] = t        
                 
+                # STAN k=pi
+                wyniki_korelacji_k3[wiersz, 1:liczba_kolumn_parametrow] = parametry_wiersza
+                wyniki_korelacji_k3[wiersz, liczba_kolumn_parametrow + 1] = t        
+
                 # PETLA PO WSZYSTKICH OPERATORACH
                 for a in 1:length(operatory_korelacji)
                     # STAN LOSOWY
@@ -788,9 +803,13 @@ function main()
                     #C_k0_t /= C_0_k0[a]
                     wyniki_korelacji_k0[wiersz, a + liczba_kolumn_parametrow + 1] = C_k0_t
                     # STAN k=8pi/9
-                    C_k4_t = funkcja_korelacji_ED(dane_korelacji_k4[a], fazy)
-                    #C_k4_t /= C_0_k4[a]
-                    wyniki_korelacji_k4[wiersz, a + liczba_kolumn_parametrow + 1] = C_k4_t
+                    # C_k4_t = funkcja_korelacji_ED(dane_korelacji_k4[a], fazy)
+                    # #C_k4_t /= C_0_k4[a]
+                    # wyniki_korelacji_k4[wiersz, a + liczba_kolumn_parametrow + 1] = C_k4_t
+                    # STAN k=pi
+                    C_k3_t = funkcja_korelacji_ED(dane_korelacji_k3[a], fazy)
+                    #C_k3_t /= C_0_k3[a]
+                    wyniki_korelacji_k3[wiersz, a + liczba_kolumn_parametrow + 1] = C_k3_t
                 end
             end
         end
@@ -810,11 +829,41 @@ function main()
         save_korelacje_ED(wyniki_korelacji_k0, kolumny_korelacji, PBC;
             nazwa="Korelacje_fermion_bozon_bez_normy_ED_vs_$(nazwa_skanu)_t", parametry_pliku...,
             nk=n_k0, r=odleglosc, tmin=t_MIN, tmax=t_MAX, nt=t_POINTS)
-        # ZAPIS KORELACJI - STAN k=8pi/9
-        save_korelacje_ED(wyniki_korelacji_k4, kolumny_korelacji, PBC;
+        # # ZAPIS KORELACJI - STAN k=8pi/9
+        # save_korelacje_ED(wyniki_korelacji_k4, kolumny_korelacji, PBC;
+        #     nazwa="Korelacje_fermion_bozon_bez_normy_ED_vs_$(nazwa_skanu)_t", parametry_pliku...,
+        #     nk=n_k4, r=odleglosc, tmin=t_MIN, tmax=t_MAX, nt=t_POINTS)
+        # ZAPIS KORELACJI - STAN k=pi
+        save_korelacje_ED(wyniki_korelacji_k3, kolumny_korelacji, PBC;
             nazwa="Korelacje_fermion_bozon_bez_normy_ED_vs_$(nazwa_skanu)_t", parametry_pliku...,
-            nk=n_k4, r=odleglosc, tmin=t_MIN, tmax=t_MAX, nt=t_POINTS)
-end
+            nk=n_k3, r=odleglosc, tmin=t_MIN, tmax=t_MAX, nt=t_POINTS)
+
+        # DODATKOWY ZAPIS - TYLKO t oraz Q_289
+
+        #Zapis dla checku 
+        indeks_t = findfirst(==("t"), kolumny_korelacji)
+        indeks_Q289 = findfirst(==("Q_289"), kolumny_korelacji)
+        # STAN k=0
+        save_korelacje_ED(
+            wyniki_korelacji_k0[:, [indeks_t, indeks_Q289]],
+            ["t", "Q_289"], PBC;
+            #nazwa="expectation_value_of_Q_289_vs_t",
+            nazwa="correlation_of_Q_289_vs_t",
+            parametry_pliku...,
+            nk=n_k0, r=odleglosc,
+            tmin=t_MIN, tmax=t_MAX, nt=t_POINTS
+        )
+        # STAN k=pi
+        save_korelacje_ED(
+            wyniki_korelacji_k3[:, [indeks_t, indeks_Q289]],
+            ["t", "Q_289"], PBC;
+            #nazwa="expectation_value_of_Q_289_vs_t",
+            nazwa="correlation_of_Q_289_vs_t",
+            parametry_pliku...,
+            nk=n_k3, r=odleglosc,
+            tmin=t_MIN, tmax=t_MAX, nt=t_POINTS
+        )
+        end
 
 if abspath(PROGRAM_FILE) == @__FILE__
     main()
