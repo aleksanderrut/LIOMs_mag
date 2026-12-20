@@ -1,6 +1,7 @@
 using ArgParse
 using LinearAlgebra
 using DelimitedFiles
+using Random
 
 # GENEROWANIE BAZY: FERMIONY + HARD-CORE BOZONY
 function gen_baza_xxz(L::Int; mag=:all)
@@ -320,6 +321,7 @@ end
 
 # LOSOWY STAN POCZATKOWY Gauss
 function losuj_q1_gauss(n::Int)
+    Random.seed!(123) # określony seed
     q1 = randn(n) .+ im .* randn(n)
     return q1 / norm(q1)
 end
@@ -331,7 +333,7 @@ function gen_stan_fermion_bozon_k(M::Int, odleglosc::Int, n_k::Int,baza_int, ind
     for j in 0:M-1
         state_ferm = 1 << j # Polozenie fermionu
         state_bos = 1 << mod(j + odleglosc, M) # Polozenie bozonu z uwzglednieniem PBC
-        #state_bos = 0 << mod(j + odleglosc, M) Brak bozonów
+        #state_bos = 0 << mod(j + odleglosc, M) # Brak bozonów
 
         indeks = indeks_odwrotny[(state_ferm, state_bos)]
         Psi_0[indeks] = exp(-im * k * j) / sqrt(M) # Amplituda z odpowiednia faza
@@ -592,11 +594,11 @@ function main()
 
     # LOSOWY STAN _ GAUSS
     Psi_0 = losuj_q1_gauss(length(baza_int))
-    #save_data(Psi_0, "Psi_0_losowy", PBC; L_x=M, N_up=N_up)
+    save_data(Psi_0, "Psi_0_losowy", PBC; L_x=M, N_up=N_up)
     println("Norma Psi_0 = ", norm(Psi_0))
 
     # STANY TRANSLACYJNIE NIEZMIENNICZE
-    odleglosc = -1 # bo indeksuje w kodzie odwrotnie
+    odleglosc = 0 # bo indeksuje w kodzie odwrotnie
     n_k0 = 0
     #n_k4 = 4
     n_k3 = 3
@@ -843,6 +845,15 @@ function main()
         #Zapis dla checku 
         indeks_t = findfirst(==("t"), kolumny_korelacji)
         indeks_Q289 = findfirst(==("Q_289"), kolumny_korelacji)
+        # STAN randoom
+        save_korelacje_ED(
+            wyniki_korelacji[:, [indeks_t, indeks_Q289]],
+            ["t", "Q_289"], PBC;
+            #nazwa="expectation_value_of_Q_289_vs_t",
+            nazwa="correlation_of_Q_289_vs_t",
+            parametry_pliku...,
+            tmin=t_MIN, tmax=t_MAX, nt=t_POINTS
+        )
         # STAN k=0
         save_korelacje_ED(
             wyniki_korelacji_k0[:, [indeks_t, indeks_Q289]],

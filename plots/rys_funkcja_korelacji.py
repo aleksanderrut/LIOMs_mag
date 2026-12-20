@@ -31,7 +31,8 @@ FOLDER_DANE = Path(
     #r"C:\Users\aleks\Desktop\praca magisterska\LIOMs_mag\scripts\fun_cor_data"
     #r"C:\Users\aleks\Desktop\praca magisterska\spotkanie_30.11.2026\Delta=0,Delta_prim=0;J_prim=0"
     #r"C:\Users\aleks\Desktop\praca magisterska\spotkanie_30.11.2026\Delta=0,Delta_prim=0;J_prim=0\initial_state_elctron+bozon"
-    r"C:\Users\aleks\Desktop\praca magisterska\spotkanie_30.11.2026\Delta=0,Delta_prim=0;J_prim=0\initial_state_one_elctron+zero_bozons"
+    #r"C:\Users\aleks\Desktop\praca magisterska\spotkanie_30.11.2026\Delta=0,Delta_prim=0;J_prim=0\initial_state_one_elctron+zero_bozons"
+    r"C:\Users\aleks\Desktop\praca magisterska\LIOMs_mag\scripts\fun_cor_data"
 )
 
 # TRYB WYKRESU: "omega0", "g" albo "omega0_g".
