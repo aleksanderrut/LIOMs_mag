@@ -323,8 +323,9 @@ function save_first_point(results_path, file_tag, groups, omegas, lambdas, evecs
     filename_groups = joinpath(results_path, "omega_groups_$(file_tag).data")
     open(filename_groups, "w") do io
         for k in 1:size(groups, 1)
-            @printf(io, "%.16e\t", groups[k, 1])
-            println(io, join(groups[k, 2], ";"))
+            for alpha in groups[k, 2]
+               @printf(io, "%d\t%.16e\n", alpha, groups[k, 1])
+            end
         end
     end
     # Wszystkie wartości własne uporządkowane względem lambda
