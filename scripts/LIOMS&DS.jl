@@ -244,7 +244,7 @@ function compute_lambda(Q_perp, groups, group_index::Int)
         end
     end
     # Diagonalizacja macierzy
-    println("Diagonalizing matrix for omega = $omega...")
+    # println("Diagonalizing matrix for omega = $omega...")
     F = eigen(Hermitian(m_matrix))
     return F.values, F.vectors
 end
@@ -451,10 +451,6 @@ function parse_args()
             help = "Last eigenvector index to save"
             arg_type = Int
             default = 1
-        "--coeff-sq-tol"
-            help = "Minimal squared coefficient to save"
-            arg_type = Float64
-            default = 0.0
     end
     return ArgParse.parse_args(s)
 end
@@ -490,7 +486,6 @@ function main()
     # Parametry do zapisu
     eig_first = args["eig-first"]
     eig_last = args["eig-last"]
-    coeff_sq_tol = args["coeff-sq-tol"]
     # Wyświetlanie parametrów hamiltoninu i modelu
     println("Parameters:")
     println("J = ", J)
@@ -523,8 +518,7 @@ function main()
     # Parametry w nazwach plików wynikowych
     file_tag = "M$(M)_L$(L)_J$(J)_Jp$(J_prime)_d$(Delta)_dp$(Delta_prime)" *
                "_w$(first(omega_values))_$(last(omega_values))_nw$(grid_omega)" *
-               "_g$(first(g_values))_$(last(g_values))_ng$(grid_g)" *
-               "_ctol$(coeff_sq_tol)"
+               "_g$(first(g_values))_$(last(g_values))_ng$(grid_g)"
     results_path = joinpath(base_path, "wyniki")
 
     # Główna pętla po parametrach
@@ -540,7 +534,7 @@ function main()
             toc = time_ns()
             println("Elapsed time: ", (toc - tic) / 1e9, " s")
             # Zapisy do tabel, tutaj jest też ukryt zapis jakby był tylko jeden punkt siatki
-            save_point_results(results_path, file_tag, point, omega_0, g, omegas, lambdas, evecs, groups, norms, eig_first, eig_last;coeff_sq_tol=coeff_sq_tol)
+            save_point_results(results_path, file_tag, point, omega_0, g, omegas, lambdas, evecs, groups, norms, eig_first, eig_last)
             next!(p)
         end
     end
