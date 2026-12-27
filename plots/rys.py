@@ -1,47 +1,32 @@
+from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
 
-# =============================================================================
-# PARAMETRY
-# =============================================================================
+FOLDER = Path(r"C:\Users\aleks\Desktop\praca magisterska\LIOMs_mag\scripts")
 
-filename = r"C:\Users\aleks\Desktop\praca magisterska\LIOMs_mag\scripts\fun_cor_data\Korelacje_fermion_bozon_bez_normy_ED_vs_punkt_t_PBCtrue_L_x6_N_up1_J1.0_Delta0.001_omega00.65_g1.0_nk0_r-1_tmin0.0_tmax100.0_nt201.data"
+PLIK_ED = FOLDER / "fun_cor_data" / (
+    "correlation_of_Q_289_vs_t_PBCtrue_L_x6_N_up1_J1.0_Delta0.001_omega00.65_g1.0"
+    "_nk0_r0_tmin0.0_tmax100.0_nt501.data"
+)
 
-OPERATORY = ["Q_289"]
+PLIK_LANCZOS = FOLDER / "fun_cor_momentum_data" / (
+    "Korelacje_Lanczos_fermion_bozon_L6_M2_N_up1_J1.0_Jp0.0_d0.001_dp0.0"
+    "_wmin0.65_wmax0.65_gmin1.0_gmax1.0_tmin0.0_tmax100.0_nk0_r0_phonontrue.data"
+)
 
-Y_MIN = -1.0
-Y_MAX = 2.5
-
-X_MIN = 0
-X_MAX = 100
-
-# =============================================================================
 # WCZYTANIE DANYCH
-# =============================================================================
+ed = np.loadtxt(PLIK_ED, skiprows=1)
+lanczos = np.loadtxt(PLIK_LANCZOS)
 
-with open(filename) as f:
-    headers = f.readline().split()
-
-data = np.loadtxt(filename, skiprows=1)
-
-t = data[:, headers.index("t")]
-
-# =============================================================================
 # WYKRES
-# =============================================================================
+plt.figure(figsize=(9, 5))
 
-plt.figure(figsize=(12, 6))
+plt.plot(lanczos[:, 2], lanczos[:, 3], label="Lanczos", color="tab:blue")
+plt.plot(ed[:, 0], ed[:, 1], "--", label="ED", color="tab:orange")
 
-for operator in OPERATORY:
-    plt.plot(t, data[:, headers.index(operator)], label=operator)
-
-plt.xlabel(r"$t$", fontsize=14)
-plt.ylabel(r"$C_Q(t)$", fontsize=14)
-
-plt.xlim(X_MIN, X_MAX)
-plt.ylim(Y_MIN, Y_MAX)
-
+plt.xlabel(r"$t$")
+plt.ylabel(r"$C_{Q_{289}}(t)$")
 plt.legend()
-plt.grid(alpha=0.3)
+plt.grid(alpha=0.25)
 plt.tight_layout()
 plt.show()
