@@ -22,6 +22,17 @@ const OPERATORY = [
         (118, 1.0),  # 31|13
         (112, 1.0),  # 31|31
     ]),
+    ("Q_4", [ #z DS
+        (46, 1.0),    
+    ]),
+    ("Q_5", [ #z DS
+        (1, 1.0),    
+    ]),
+    ("Q_6", [ # DS eig4
+        (1,  0.51064132867284628),
+        (7, -0.50336357930278619),
+        (5, -0.19219826786353256),
+]),
 ]
 
 # Uogólniony opertor z puli: (1,S+,Sz,S-)
@@ -605,8 +616,8 @@ function main()
     # ============================ PRAMETRY DO ZMIANY W KODZIE =============================
     # Długość układu i sektor liczby fermionów
     L = 6
-    N_up = 1
-    # N_up = :all
+    #N_up = 1
+    N_up = :all
     # Parametry czasu i metody Lanczosa
     dt = 0.01
     liczba_krokow = 10000
@@ -734,17 +745,17 @@ function main()
             # Zapis części rzeczywistej korelacji
             wiersze = (point-1)*nt+1:point*nt
             parametry_czas = hcat(fill(omega_0, nt), fill(g, nt), t_values)
-            #Brak normalizacji
-                wyniki_konkretny[wiersze, :] = hcat(parametry_czas, real.(C_konkretny))
-                wyniki_gauss[wiersze, :] = hcat(parametry_czas, real.(C_gauss))
-            # #Normalizacja 
-            #     C0_konkretny = real.(C_konkretny[1:1, :])
-            #     C0_gauss = real.(C_gauss[1:1, :])
-            #     # Zabezpieczenie przed dzieleniem przez zero
-            #     C0_konkretny[abs.(C0_konkretny) .< 1e-12] .= 1.0
-            #     C0_gauss[abs.(C0_gauss) .< 1e-12] .= 1.0
-            #     wyniki_konkretny[wiersze, :] = hcat(parametry_czas, real.(C_konkretny) ./ C0_konkretny)
-            #     wyniki_gauss[wiersze, :] = hcat(parametry_czas, real.(C_gauss) ./ C0_gauss)
+            # #Brak normalizacji
+            #     wyniki_konkretny[wiersze, :] = hcat(parametry_czas, real.(C_konkretny))
+            #     wyniki_gauss[wiersze, :] = hcat(parametry_czas, real.(C_gauss))
+            #Normalizacja 
+                C0_konkretny = real.(C_konkretny[1:1, :])
+                C0_gauss = real.(C_gauss[1:1, :])
+                # Zabezpieczenie przed dzieleniem przez zero
+                C0_konkretny[abs.(C0_konkretny) .< 1e-12] .= 1.0
+                C0_gauss[abs.(C0_gauss) .< 1e-12] .= 1.0
+                wyniki_konkretny[wiersze, :] = hcat(parametry_czas, real.(C_konkretny) ./ C0_konkretny)
+                wyniki_gauss[wiersze, :] = hcat(parametry_czas, real.(C_gauss) ./ C0_gauss)
             println("Elapsed time: ", (time_ns()-tic)/1e9, " s")
         end
     end
