@@ -13,26 +13,26 @@ const OPERATORY = [
         (105, 1.0),
         (193, 1.0),     
     ]),
-    ("Q_2", [ #Q_50
-        (31, 4.0),   # 20|20
-    ]),
-    ("Q_3", [ #Q_300
-        (206, 1.0),  # 13|13
-        (200, 1.0),  # 13|31
-        (118, 1.0),  # 31|13
-        (112, 1.0),  # 31|31
-    ]),
-    ("Q_4", [ #z DS
-        (46, 1.0),    
-    ]),
-    ("Q_5", [ #z DS
-        (1, 1.0),    
-    ]),
-    ("Q_6", [ # DS eig4
-        (1,  0.51064132867284628),
-        (7, -0.50336357930278619),
-        (5, -0.19219826786353256),
-]),
+#     ("Q_2", [ #Q_50
+#         (31, 4.0),   # 20|20
+#     ]),
+#     ("Q_3", [ #Q_300
+#         (206, 1.0),  # 13|13
+#         (200, 1.0),  # 13|31
+#         (118, 1.0),  # 31|13
+#         (112, 1.0),  # 31|31
+#     ]),
+#     ("Q_4", [ #z DS
+#         (46, 1.0),    
+#     ]),
+#     ("Q_5", [ #z DS
+#         (1, 1.0),    
+#     ]),
+#     ("Q_6", [ # DS eig4
+#         (1,  0.51064132867284628),
+#         (7, -0.50336357930278619),
+#         (5, -0.19219826786353256),
+# ]),
 ]
 
 # Uogólniony opertor z puli: (1,S+,Sz,S-)
@@ -615,14 +615,15 @@ function main()
     g_max = args["g-max"]
     # ============================ PRAMETRY DO ZMIANY W KODZIE =============================
     # Długość układu i sektor liczby fermionów
-    L = 6
-    #N_up = 1
-    N_up = :all
+    L = 9
+    N_up = 1
+    #N_up = :all
     # Parametry czasu i metody Lanczosa
-    dt = 0.01
-    liczba_krokow = 10000
+    dt = 0.1
+    liczba_krokow = 1000
     t_values = range(0.0; step=dt, length=liczba_krokow+1)
-    m = 5
+    m = 15
+    R = 10
     progress = false
     # Parametry stanów początkowych
     seed = 123
@@ -634,6 +635,7 @@ function main()
     # Generowanie wartości parametrów
     omega_values = parameter_values(omega_0, grid_omega, omega_min, omega_max)
     g_values = parameter_values(g, grid_g, g_min, g_max)
+    #g_values = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 2.0, 4.0, 6.0]
 
     println("L = ", L, ", N_up = ", N_up, ", M = ", M)
     println("J = ", J, ", J_prime = ", J_prime)
@@ -675,15 +677,19 @@ function main()
     
     # Losowy stan z rozkładem Gaussa jeden w całej przestrzeni
     Random.seed!(seed)
-    Psi_0_gauss = gen_losowy_stan_gaussowski(D)
+    fragmenty_gaussa = []
+    for r in 1:R
+        Psi_0_gauss = gen_losowy_stan_gaussowski(D)
         # Podział znormalizowanego globalnie stanu Gaussa na sektory k
-        fragmenty_gaussa = []
+        fragmenty_realizacji = []
         pierwszy_indeks = 1
         for k in 0:L-1
             ostatni_indeks = pierwszy_indeks + wymiary[k+1] - 1
-            push!(fragmenty_gaussa, Psi_0_gauss[pierwszy_indeks:ostatni_indeks])
+            push!(fragmenty_realizacji, Psi_0_gauss[pierwszy_indeks:ostatni_indeks])
             pierwszy_indeks = ostatni_indeks + 1
         end
+        push!(fragmenty_gaussa, fragmenty_realizacji)
+    end
 
     # Generowanie operatorów raz dla każdego k, niezależnie od omega_0 i g
     operatory_k = []
@@ -732,12 +738,16 @@ function main()
                 end
 
                 # Korelacja dla odpowiedniego fragmentu globalnego stanu Gaussa
-                C_gauss .+= licz_korelacje_lanczos(H, operatory, fragmenty_gaussa[k+1], t_values; m=m, progress=progress)
-                # Korelacja dla konkretnego stanu w wybranym sektorze k (k_k)
+                for r in 1:R
+                    C_gauss .+= licz_korelacje_lanczos(H, operatory, fragmenty_gaussa[r][k+1], t_values; m=m, progress=progress)
+                    # Korelacja dla konkretnego stanu w wybranym sektorze k (k_k)
+                end
                 if k == k_k
                     C_konkretny = licz_korelacje_lanczos(H, operatory, Psi_0_fermion_bozon, t_values; m=m, progress=progress)
                 end
             end
+            #Podzielenie przez liczbę realizacji
+            C_gauss ./= R
 
             # KOMUTATOR; Norma komutatora po zsumowaniu wszystkich sektorów momentum
             wyniki_komutatorow[point, :] = vcat(omega_0, g, liczniki ./ mianowniki)
@@ -774,7 +784,7 @@ function main()
     save_data(wyniki_konkretny, folder, "Korelacje_Lanczos_fermion_bozon";
         parametry_pliku..., parametry_czasu..., nk=k_k, r=odleglosc, phonon=one_phonon)
     save_data(wyniki_gauss, folder, "Korelacje_Lanczos_gauss";
-        parametry_pliku..., parametry_czasu..., seed=seed)
+        parametry_pliku..., parametry_czasu..., R=R, seed=seed)
 end
 
 if abspath(PROGRAM_FILE) == abspath(@__FILE__)

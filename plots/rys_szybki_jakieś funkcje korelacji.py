@@ -4,8 +4,11 @@ import matplotlib.pyplot as plt
 
 FOLDER = Path(r"C:\Users\aleks\Desktop\praca magisterska\LIOMs_mag\scripts\fun_cor_momentum_data")
 
+# TAG = ("L6_M2_N_upall_J1.0_Jp0.0_d0.001_dp0.0"
+#        "_wmin0.65_wmax0.65_gmin0.0_gmax5.0_tmin0.0_tmax100.0")
+
 TAG = ("L6_M2_N_upall_J1.0_Jp0.0_d0.001_dp0.0"
-       "_wmin0.65_wmax0.65_gmin0.0_gmax5.0_tmin0.0_tmax100.0")
+       "_wmin0.65_wmax0.65_gmin0.0_gmax1.5_tmin0.0_tmax100.0")
 
 PLIK_KONKRETNY = FOLDER / f"Korelacje_Lanczos_fermion_bozon_{TAG}_nk0_r0_phonontrue.data"
 PLIK_GAUSS = FOLDER / f"Korelacje_Lanczos_gauss_{TAG}_seed123.data"
@@ -23,7 +26,7 @@ operatory = [
 ]
 
 # Wybór wyświetlanych wartości g
-g_values = [0.0,0.5]
+g_values = [0.0,0.5,1.0]
 
 kolory = plt.cm.tab10(np.linspace(0, 1, len(g_values)))
 

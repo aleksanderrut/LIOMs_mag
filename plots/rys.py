@@ -2,30 +2,41 @@ from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
 
-FOLDER = Path(r"C:\Users\aleks\Desktop\praca magisterska\LIOMs_mag\scripts")
+# =============================================================================
+# USTAWIENIA
+# =============================================================================
 
-PLIK_ED = FOLDER / "fun_cor_data" / (
-    "correlation_of_Q_289_vs_t_PBCtrue_L_x6_N_up1_J1.0_Delta0.001_omega00.65_g1.0"
-    "_nk0_r0_tmin0.0_tmax100.0_nt501.data"
-)
+PLIK = Path(r"C:\Users\aleks\Desktop\praca magisterska\LIOMs_mag\scripts\fun_cor_momentum_data\Korelacje_Lanczos_gauss_L9_M2_N_up1_J1.0_Jp0.0_d0.001_dp0.0_wmin0.65_wmax0.65_gmin0.65_gmax0.65_tmin0.0_tmax100.0_R10_seed123.data")
 
-PLIK_LANCZOS = FOLDER / "fun_cor_momentum_data" / (
-    "Korelacje_Lanczos_fermion_bozon_L6_M2_N_up1_J1.0_Jp0.0_d0.001_dp0.0"
-    "_wmin0.65_wmax0.65_gmin1.0_gmax1.0_tmin0.0_tmax100.0_nk0_r0_phonontrue.data"
-)
+KOLUMNA_X = 3
+KOLUMNY_Y = [4]
 
+POMIN_WIERSZE = 0  # 1, jeśli plik ma nagłówek
+
+XLABEL = r"$t$"
+YLABEL = r"$C(t)$"
+
+# =============================================================================
 # WCZYTANIE DANYCH
-ed = np.loadtxt(PLIK_ED, skiprows=1)
-lanczos = np.loadtxt(PLIK_LANCZOS)
+# =============================================================================
 
+dane = np.loadtxt(PLIK, skiprows=POMIN_WIERSZE, ndmin=2)
+
+# =============================================================================
 # WYKRES
-plt.figure(figsize=(9, 5))
+# =============================================================================
 
-plt.plot(lanczos[:, 2], lanczos[:, 3], label="Lanczos", color="tab:blue")
-plt.plot(ed[:, 0], ed[:, 1], "--", label="ED", color="tab:orange")
+plt.figure(figsize=(10, 6))
 
-plt.xlabel(r"$t$")
-plt.ylabel(r"$C_{Q_{289}}(t)$")
+for kolumna in KOLUMNY_Y:
+    plt.plot(
+        dane[:, KOLUMNA_X - 1],
+        dane[:, kolumna - 1],
+        label=f"Kolumna {kolumna}"
+    )
+
+plt.xlabel(XLABEL)
+plt.ylabel(YLABEL)
 plt.legend()
 plt.grid(alpha=0.25)
 plt.tight_layout()
