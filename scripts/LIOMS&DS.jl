@@ -177,6 +177,7 @@ function compute_perpendicular_operators(ops, comms, omegas, evecs)
     N = length(ops)
     Q_perp = Vector{ps.OperatorTS}(undef, N)
     #pętla po wszystkich opertorach bazowych po pierwszej dignalizacji
+    p = Progress(N; desc="Computing Q_perp...", showspeed=true)
     for alpha in 1:N
         Q = 0.0 * ops[1] # takie śmieszne mnożenie żeby był odpowiedni typ
         comm_Q = 0.0 * comms[1]
@@ -188,13 +189,14 @@ function compute_perpendicular_operators(ops, comms, omegas, evecs)
         end
         # Składowa prostopadła
         Q_perp[alpha] = comm_Q - omegas[alpha] * Q
+        next!(p)
     end
-
+    finish!(p)
     return Q_perp
 end
 
 # Grupowanie operatorów o jednakowych częstościach własnych
-function group_omegas(omegas; tol=1e-12)
+function group_omegas(omegas; tol=1e-8)
     grouped_omegas = Float64[]
     grouped_indices = Vector{Int}[]
     # Indeksy częstości uporządkowanych rosnąco
